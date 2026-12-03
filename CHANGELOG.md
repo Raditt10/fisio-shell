@@ -2,6 +2,14 @@
 
 Semua perubahan penting dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), dan proyek ini memakai [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+
+### Diperbaiki
+- Menu interaktif tidak lagi langsung tertutup setelah satu perintah: sekarang kembali ke menu (Enter) atau keluar (`q` / pilihan **keluar**). Error, `exit`, dan Ctrl+C di dalam perintah hanya menghentikan perintah itu.
+
+### Diubah
+- Tagline menjadi "Rawat sistem Linux kamu dari terminal".
+
 ## [1.0.0] - 2026-12-03
 
 ### Ditambahkan

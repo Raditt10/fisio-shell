@@ -12,7 +12,7 @@ fisio [opsi global] <perintah> [opsi]
 | `-h`, `--help` | Bantuan. Setiap perintah juga punya `--help` |
 | `-V`, `--version` | Versi |
 
-Tanpa perintah, `fisio` membuka **menu interaktif**. Setiap perintah punya alias bahasa Inggris dan singkatan:
+Tanpa perintah, `fisio` membuka **menu interaktif**. Setelah satu perintah selesai, tekan Enter untuk kembali ke menu, atau `q` / pilih **keluar** untuk menutupnya. Setiap perintah punya alias bahasa Inggris dan singkatan:
 
 | Perintah | Alias |
 |---|---|

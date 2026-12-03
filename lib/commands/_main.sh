@@ -64,14 +64,26 @@ fisio::menu() {
     echo
     return
   fi
-  local pick
-  pick=$(fisio::ui::choose "Mau periksa apa hari ini?" -- "${items[@]}") || return 0
-  pick=${pick%% *}
-  echo
-  case "$pick" in
-    proyek) fisio::cmd::proyek ;;
-    *) fisio::dispatch "$pick" ;;
-  esac
+  items+=("keluar    Tutup fisio")
+
+  # Menu berulang: setelah satu perintah selesai, kembali ke menu.
+  # Tiap perintah jalan di subshell, jadi `exit`/`fisio::die` di dalamnya
+  # dan Ctrl+C hanya menghentikan perintah itu, bukan menunya.
+  local pick reply
+  while :; do
+    pick=$(fisio::ui::choose "Mau periksa apa hari ini?" -- "${items[@]}") || break
+    pick=${pick%% *}
+    [[ "$pick" == keluar ]] && break
+    echo
+    trap ':' INT
+    ( fisio::dispatch "$pick" )
+    trap - INT
+    printf '\n  %sEnter untuk kembali ke menu · q untuk keluar%s ' "$C_GRAY" "$C_RESET"
+    read -r reply </dev/tty || break
+    [[ "$reply" == [qQ]* ]] && break
+    echo
+  done
+  printf '\n  %sSampai jumpa! 👋%s\n\n' "$C_GRAY" "$C_RESET"
 }
 
 # ---------------------------------------------------------------------------
