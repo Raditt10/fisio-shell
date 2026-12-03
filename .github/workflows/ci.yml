@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Jalankan ShellCheck
+        run: |
+          shellcheck --version
+          shellcheck bin/fisio lib/*.sh lib/commands/*.sh install.sh uninstall.sh tests/*.sh completions/fisio.bash scripts/*.sh
+
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pasang zsh
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq zsh
+      - name: Test suite
+        run: bash tests/run.sh
+      - name: Uji pemasang
+        run: |
+          ./install.sh --prefix "$RUNNER_TEMP/pfx" --no-modify-rc
+          "$RUNNER_TEMP/pfx/bin/fisio" --version
+          "$RUNNER_TEMP/pfx/bin/fisio" --no-color sehat
+          "$RUNNER_TEMP/pfx/bin/fisio" --no-color doctor
+          ./uninstall.sh --prefix "$RUNNER_TEMP/pfx"
+          test ! -e "$RUNNER_TEMP/pfx/bin/fisio"

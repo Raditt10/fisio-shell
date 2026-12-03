@@ -1,0 +1,15 @@
+name: ✨ Usulan fitur
+description: Ide untuk membuat fisio lebih bermanfaat
+labels: [enhancement]
+body:
+  - type: textarea
+    id: masalah
+    attributes:
+      label: Masalah apa yang ingin diselesaikan?
+    validations:
+      required: true
+  - type: textarea
+    id: usulan
+    attributes:
+      label: Usulan solusi
+      description: Bagaimana perintah/opsinya sebaiknya terlihat?

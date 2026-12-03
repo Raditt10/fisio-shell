@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+#
+#   fisio — fisioterapi untuk sistem Linux kamu.
+#   Pantau kesehatan, bersihkan sampah, kelola port, lompat ke proyek,
+#   dan rapikan folder Downloads — semuanya dari satu perintah.
+#
+#   https://github.com/Raditt10/fisio  ·  Lisensi MIT
+#
+set -o pipefail
+
+if (( BASH_VERSINFO[0] < 4 )); then
+  echo "fisio membutuhkan bash 4 atau lebih baru (terpasang: $BASH_VERSION)" >&2
+  exit 1
+fi
+
+# Temukan folder lib, ikuti symlink (mis. ~/.local/bin/fisio → repo/bin/fisio).
+_fisio_self=${BASH_SOURCE[0]}
+while [[ -L "$_fisio_self" ]]; do
+  _fisio_dir=$(cd -P "$(dirname -- "$_fisio_self")" && pwd)
+  _fisio_self=$(readlink -- "$_fisio_self")
+  [[ "$_fisio_self" != /* ]] && _fisio_self="$_fisio_dir/$_fisio_self"
+done
+FISIO_ROOT=${FISIO_ROOT:-$(cd -P "$(dirname -- "$_fisio_self")/.." && pwd)}
+FISIO_LIB="$FISIO_ROOT/lib"
+unset _fisio_self _fisio_dir
+
+[[ -f "$FISIO_LIB/core.sh" ]] || { echo "fisio: pustaka tidak ditemukan di $FISIO_LIB" >&2; exit 1; }
+
+# shellcheck source=lib/core.sh
+source "$FISIO_LIB/core.sh"
+# shellcheck source=lib/ui.sh
+source "$FISIO_LIB/ui.sh"
+# shellcheck source=lib/config.sh
+source "$FISIO_LIB/config.sh"
+for _f in "$FISIO_LIB"/commands/*.sh; do
+  # shellcheck source=/dev/null
+  source "$_f"
+done
+unset _f
+
+fisio::main "$@"

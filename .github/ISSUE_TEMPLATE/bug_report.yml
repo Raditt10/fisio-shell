@@ -1,0 +1,30 @@
+name: 🐛 Laporan bug
+description: Ada yang tidak berjalan semestinya
+labels: [bug]
+body:
+  - type: textarea
+    id: apa
+    attributes:
+      label: Apa yang terjadi?
+      description: Jelaskan perilaku yang terlihat dan yang diharapkan.
+    validations:
+      required: true
+  - type: textarea
+    id: langkah
+    attributes:
+      label: Langkah reproduksi
+      placeholder: |
+        1. Jalankan `fisio ...`
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Keluaran `fisio --no-color doctor`
+      render: text
+  - type: input
+    id: distro
+    attributes:
+      label: Distro & versi
+      placeholder: Ubuntu 24.04, Fedora 41, Arch, WSL2 …

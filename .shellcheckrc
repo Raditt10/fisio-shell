@@ -1,0 +1,6 @@
+# Konfigurasi ShellCheck untuk fisio
+shell=bash
+source-path=SCRIPTDIR
+external-sources=true
+# Variabel warna & konfigurasi didefinisikan terpusat lalu dipakai lintas modul.
+disable=SC2034

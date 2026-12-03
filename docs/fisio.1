@@ -1,0 +1,102 @@
+.TH FISIO 1 "Desember 2026" "fisio 1.0.0" "Perintah Pengguna"
+.SH NAMA
+fisio \- fisioterapi untuk sistem Linux: pantau, bersihkan, kelola port, lompat ke proyek, rapikan Downloads
+.SH RINGKASAN
+.B fisio
+[\fB\-y\fR] [\fB\-\-no\-color\fR] [\fIperintah\fR] [\fIopsi\fR]
+.SH DESKRIPSI
+.B fisio
+menggabungkan lima perkakas perawatan sistem dalam satu perintah. Tanpa argumen,
+.B fisio
+membuka menu interaktif. Semua aksi yang menghapus atau memindahkan file menampilkan
+pratinjau dan meminta konfirmasi terlebih dahulu.
+.SH PERINTAH
+.TP
+.BR sehat " [" \-w " [DETIK]] [" \-r "] [" \-j "] [" \-n " N]"
+Laporan CPU, RAM, swap/zram, suhu, baterai, disk, aplikasi terberat, dan saran.
+\fB\-w\fR/\fB\-\-pantau\fR memperbarui terus-menerus, \fB\-r\fR/\fB\-\-ringkas\fR mencetak satu baris,
+\fB\-j\fR/\fB\-\-json\fR mencetak JSON.
+.TP
+.BR bersih " [" \-n "] [" \-a "] [" \-o " ID,...] [" \-s " ID,...] [" \-l "] [" \-v ]
+Pindai dan bersihkan Tong Sampah, thumbnail, cache developer, APT, journal, snap lama,
+Docker, node_modules lama, Homebrew, dan (opsional) cache browser.
+\fB\-n\fR/\fB\-\-uji\fR hanya memindai.
+.TP
+.BR port " [PORT...|NAMA] [" \-k "] [" \-f "] [" \-u "] [" \-b " [MULAI]]"
+Daftar port yang mendengarkan, detail proses pada PORT, atau saring berdasarkan NAMA.
+\fB\-k\fR/\fB\-\-matikan\fR menghentikan proses (SIGTERM, lalu SIGKILL bila perlu).
+\fB\-b\fR/\fB\-\-bebas\fR mencetak port bebas pertama.
+.TP
+.BR proyek " [KATA] [" \-o "] [" \-p "] [" \-l "] [" \-r ]
+Cari folder proyek di \fBFISIO_PROJECT_DIRS\fR dan pilih salah satunya.
+\fB\-o\fR/\fB\-\-buka\fR membuka di editor, \fB\-p\fR/\fB\-\-cetak\fR mencetak path.
+Dengan integrasi shell, fungsi \fBfp\fR langsung berpindah folder.
+.TP
+.BR rapikan " [" \-n "] [" \-d " DIR] [" \-u "] [" \-\-lama " [HARI]] [" \-\-jadwal " pasang|hapus|status]"
+Pindahkan file di folder Downloads ke subfolder per jenis. \fB\-u\fR/\fB\-\-batal\fR
+mengembalikan perapian terakhir. \fB\-\-lama\fR membuang file lama ke Tong Sampah.
+.TP
+.B doctor
+Periksa dependensi dan pemasangan.
+.TP
+.BR config " [show|init|edit|path]"
+Kelola konfigurasi.
+.TP
+.BR init " bash|zsh"
+Cetak integrasi shell (fungsi \fBfp\fR dan pelengkapan). Pakai dengan
+\fBeval "$(fisio init zsh)"\fR.
+.SH OPSI GLOBAL
+.TP
+.BR \-y ", " \-\-yes
+Jawab "ya" untuk semua konfirmasi.
+.TP
+.B \-\-no\-color
+Matikan warna. Variabel \fBNO_COLOR\fR juga dihormati.
+.TP
+.BR \-h ", " \-\-help
+Tampilkan bantuan.
+.TP
+.BR \-V ", " \-\-version
+Tampilkan versi.
+.SH LINGKUNGAN
+.TP
+.B FISIO_PROJECT_DIRS
+Folder yang dipindai \fBproyek\fR (dipisah titik dua).
+.TP
+.B FISIO_DOWNLOADS_DIR
+Folder yang dirapikan.
+.TP
+.BR FISIO_WARN_MEM ", " FISIO_WARN_DISK ", " FISIO_WARN_TEMP " ..."
+Ambang peringatan \fBsehat\fR.
+.TP
+.B FISIO_COLOR
+\fBauto\fR, \fBalways\fR, atau \fBnever\fR.
+.SH BERKAS
+.TP
+.I ~/.config/fisio/config.sh
+Konfigurasi pengguna (skrip bash).
+.TP
+.I ~/.local/state/fisio/
+Riwayat proyek dan log perapian (untuk \fB\-\-batal\fR).
+.TP
+.I ~/.cache/fisio/
+Cache daftar proyek.
+.SH KODE KELUAR
+0 berhasil, 1 gagal, 2 penggunaan salah, 130 dibatalkan.
+.SH CONTOH
+.nf
+fisio sehat \-\-pantau 1
+fisio bersih \-\-uji \-\-detail
+fisio port 3000 \-\-matikan
+fp api
+fisio rapikan \-\-batal
+.fi
+.SH LIHAT JUGA
+.BR top (1),
+.BR ss (8),
+.BR journalctl (1),
+.BR fzf (1)
+.PP
+https://github.com/Raditt10/fisio
+.SH LISENSI
+MIT

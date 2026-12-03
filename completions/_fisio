@@ -1,0 +1,64 @@
+#compdef fisio
+# Pelengkapan zsh untuk fisio
+# Pasang: salin ke folder di $fpath  (atau lewat: eval "$(fisio init zsh)")
+local -a commands
+commands=(
+  'sehat:pantau kesehatan sistem'
+  'bersih:bersihkan file sampah'
+  'port:lihat & hentikan proses pada port'
+  'proyek:cari & lompat ke folder proyek'
+  'rapikan:rapikan folder Downloads'
+  'doctor:periksa dependensi & pemasangan'
+  'config:lihat atau ubah konfigurasi'
+  'init:cetak integrasi shell'
+  'version:tampilkan versi'
+  'help:tampilkan bantuan'
+)
+
+if (( CURRENT == 2 )); then
+  _describe -t commands 'perintah fisio' commands
+  _arguments '(-y --yes)'{-y,--yes}'[jawab ya untuk semua]' '--no-color[matikan warna]'
+  return
+fi
+
+case $words[2] in
+  sehat|health)
+    _arguments \
+      '(-w --pantau)'{-w,--pantau}'[perbarui terus]:detik:' \
+      '(-r --ringkas)'{-r,--ringkas}'[satu baris ringkas]' \
+      '(-j --json)'{-j,--json}'[keluaran JSON]' \
+      '(-n --top)'{-n,--top}'[jumlah aplikasi]:jumlah:' ;;
+  bersih|clean)
+    local targets='(trash thumbnails devcache apt journal snap docker node_modules brew browser)'
+    _arguments \
+      '(-n --uji)'{-n,--uji}'[hanya pindai]' \
+      '(-a --semua)'{-a,--semua}'[sertakan target opsional]' \
+      '(-o --hanya)'{-o,--hanya}"[hanya target]:target:$targets" \
+      '(-s --lewati)'{-s,--lewati}"[lewati target]:target:$targets" \
+      '(-l --daftar)'{-l,--daftar}'[daftar target]' \
+      '(-v --detail)'{-v,--detail}'[tampilkan rincian]' ;;
+  port|ports)
+    _arguments \
+      '(-k --matikan)'{-k,--matikan}'[hentikan proses]' \
+      '(-f --paksa)'{-f,--paksa}'[pakai SIGKILL]' \
+      '(-u --udp)'{-u,--udp}'[sertakan UDP]' \
+      '(-b --bebas)'{-b,--bebas}'[cari port bebas]' \
+      '*:port:' ;;
+  proyek|project)
+    _arguments \
+      '(-o --buka)'{-o,--buka}'[buka di editor]' \
+      '(-p --cetak)'{-p,--cetak}'[cetak path]' \
+      '(-l --daftar)'{-l,--daftar}'[tabel semua proyek]' \
+      '(-r --segarkan)'{-r,--segarkan}'[pindai ulang]' \
+      '*:kata kunci:' ;;
+  rapikan|tidy)
+    _arguments \
+      '(-n --uji)'{-n,--uji}'[tampilkan rencana saja]' \
+      '(-d --folder)'{-d,--folder}'[folder]:folder:_directories' \
+      '(-u --batal)'{-u,--batal}'[batalkan perapian terakhir]' \
+      '--lama[buang file lama]:hari:' \
+      '--jadwal[rapikan otomatis]:aksi:(pasang hapus status)' \
+      '(-v --detail)'{-v,--detail}'[tampilkan semua file]' ;;
+  config) _values 'aksi' show init edit path ;;
+  init) _values 'shell' bash zsh ;;
+esac

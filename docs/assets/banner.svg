@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <defs>
+    <linearGradient id="page" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1424"/>
+      <stop offset="1" stop-color="#05080f"/>
+    </linearGradient>
+    <linearGradient id="word" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2dd4bf"/>
+      <stop offset="1" stop-color="#4ade80"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#2dd4bf" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#94a3b8" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="640" fill="url(#page)"/>
+  <rect width="1280" height="640" fill="url(#grid)"/>
+  <ellipse cx="330" cy="320" rx="330" ry="260" fill="url(#halo)"/>
+  <path d="M0 580 H1020 L1050 540 L1085 620 L1120 500 L1150 580 H1280" fill="none" stroke="#2dd4bf" stroke-opacity="0.10" stroke-width="3" stroke-linejoin="round"/>
+  <svg x="110" y="150" width="340" height="340" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#132036"/>
+      <stop offset="1" stop-color="#070c16"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2dd4bf"/>
+      <stop offset="1" stop-color="#4ade80"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#2dd4bf" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg)"/>
+  <rect x="16.75" y="16.75" width="478.5" height="478.5" rx="111.25" fill="none" stroke="#2dd4bf" stroke-opacity="0.18" stroke-width="1.5"/>
+  <circle cx="96" cy="100" r="11" fill="#f87171"/>
+  <circle cx="130" cy="100" r="11" fill="#fbbf24"/>
+  <circle cx="164" cy="100" r="11" fill="#34d399"/>
+  <ellipse cx="300" cy="270" rx="190" ry="120" fill="url(#glow)"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g filter="url(#soft)" opacity="0.55">
+      <polyline points="104,206 164,262 104,318" stroke="url(#beam)" stroke-width="30"/>
+      <path d="M196 262 H246 L278 186 L326 352 L364 228 L386 262 H420" stroke="url(#beam)" stroke-width="26"/>
+    </g>
+    <polyline points="104,206 164,262 104,318" stroke="url(#beam)" stroke-width="30"/>
+    <path d="M196 262 H246 L278 186 L326 352 L364 228 L386 262 H420" stroke="url(#beam)" stroke-width="26"/>
+  </g>
+  <circle cx="420" cy="262" r="17" fill="#4ade80"/>
+  <circle cx="420" cy="262" r="30" fill="none" stroke="#4ade80" stroke-opacity="0.35" stroke-width="4"/>
+  <rect x="104" y="384" width="76" height="22" rx="6" fill="#e2e8f0" fill-opacity="0.85"/>
+  </svg>
+  <text x="520" y="318" font-family="JetBrains Mono" font-weight="800" font-size="150" fill="url(#word)" letter-spacing="-4">fisio</text>
+  <text x="526" y="378" font-family="JetBrains Mono" font-size="30" fill="#cbd5e1">Fisioterapi untuk sistem Linux kamu.</text>
+  <g font-family="JetBrains Mono" font-size="22" font-weight="600">
+    <g transform="translate(526 420)">
+      <rect width="104" height="44" rx="22" fill="#2dd4bf" fill-opacity="0.12" stroke="#2dd4bf" stroke-opacity="0.45"/>
+      <text x="52" y="29" text-anchor="middle" fill="#5eead4">sehat</text>
+    </g>
+    <g transform="translate(644 420)">
+      <rect width="118" height="44" rx="22" fill="#2dd4bf" fill-opacity="0.12" stroke="#2dd4bf" stroke-opacity="0.45"/>
+      <text x="59" y="29" text-anchor="middle" fill="#5eead4">bersih</text>
+    </g>
+    <g transform="translate(776 420)">
+      <rect width="90" height="44" rx="22" fill="#2dd4bf" fill-opacity="0.12" stroke="#2dd4bf" stroke-opacity="0.45"/>
+      <text x="45" y="29" text-anchor="middle" fill="#5eead4">port</text>
+    </g>
+    <g transform="translate(880 420)">
+      <rect width="118" height="44" rx="22" fill="#4ade80" fill-opacity="0.12" stroke="#4ade80" stroke-opacity="0.45"/>
+      <text x="59" y="29" text-anchor="middle" fill="#86efac">proyek</text>
+    </g>
+    <g transform="translate(1012 420)">
+      <rect width="132" height="44" rx="22" fill="#4ade80" fill-opacity="0.12" stroke="#4ade80" stroke-opacity="0.45"/>
+      <text x="66" y="29" text-anchor="middle" fill="#86efac">rapikan</text>
+    </g>
+  </g>
+  <text x="526" y="530" font-family="JetBrains Mono" font-size="20" fill="#64748b">$ fisio sehat  ·  fisio bersih  ·  fp</text>
+</svg>
