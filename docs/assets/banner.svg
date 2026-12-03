@@ -57,7 +57,7 @@
   <rect x="104" y="384" width="76" height="22" rx="6" fill="#e2e8f0" fill-opacity="0.85"/>
   </svg>
   <text x="520" y="318" font-family="JetBrains Mono" font-weight="800" font-size="150" fill="url(#word)" letter-spacing="-4">fisio</text>
-  <text x="526" y="378" font-family="JetBrains Mono" font-size="30" fill="#cbd5e1">Fisioterapi untuk sistem Linux kamu.</text>
+  <text x="526" y="378" font-family="JetBrains Mono" font-size="30" fill="#cbd5e1">Rawat sistem Linux kamu dari terminal.</text>
   <g font-family="JetBrains Mono" font-size="22" font-weight="600">
     <g transform="translate(526 420)">
       <rect width="104" height="44" rx="22" fill="#2dd4bf" fill-opacity="0.12" stroke="#2dd4bf" stroke-opacity="0.45"/>

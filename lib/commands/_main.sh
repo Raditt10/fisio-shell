@@ -5,7 +5,7 @@ fisio::help() {
   fisio::ui::logo
   cat <<EOF
 
-  ${C_GRAY}Fisioterapi untuk sistem Linux kamu · v${FISIO_VERSION}${C_RESET}
+  ${C_GRAY}Rawat sistem Linux kamu dari terminal · v${FISIO_VERSION}${C_RESET}
 
 ${C_BOLD}PENGGUNAAN${C_RESET}
   fisio [perintah] [opsi]
@@ -45,7 +45,7 @@ fisio::menu() {
   local status
   echo
   fisio::ui::logo
-  printf '\n  %sFisioterapi untuk sistem Linux kamu%s  %sv%s%s\n' "$C_GRAY" "$C_RESET" "$C_DIM" "$FISIO_VERSION" "$C_RESET"
+  printf '\n  %sRawat sistem Linux kamu dari terminal%s  %sv%s%s\n' "$C_GRAY" "$C_RESET" "$C_DIM" "$FISIO_VERSION" "$C_RESET"
   status=$(FISIO_COLOR=never fisio::cmd::sehat --ringkas 2>/dev/null)
   printf '  %s●%s %s\n' "$C_GREEN" "$C_RESET" "$status"
 

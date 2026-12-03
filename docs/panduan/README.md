@@ -5,7 +5,7 @@
 
 </div>
 
-Selamat datang di dokumentasi lengkap **fisio**, fisioterapi untuk sistem Linux kamu.
+Selamat datang di dokumentasi lengkap **fisio**, alat perawatan sistem Linux dari terminal.
 
 | Bab | Isi |
 |---|---|

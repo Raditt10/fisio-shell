@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/banner.png" alt="fisio — Fisioterapi untuk sistem Linux kamu" width="100%">
+<img src="docs/assets/banner.png" alt="fisio — Rawat sistem Linux kamu dari terminal" width="100%">
 
 <p>
   <a href="https://github.com/Raditt10/fisio/actions/workflows/ci.yml"><img src="https://github.com/Raditt10/fisio/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
