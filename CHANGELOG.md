@@ -2,7 +2,7 @@
 
 Semua perubahan penting dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), dan proyek ini memakai [Semantic Versioning](https://semver.org/lang/id/).
 
-## [Belum dirilis]
+## [1.0.1] - 2026-12-03
 
 ### Diperbaiki
 - Menu interaktif tidak lagi langsung tertutup setelah satu perintah: sekarang kembali ke menu (Enter) atau keluar (`q` / pilihan **keluar**). Error, `exit`, dan Ctrl+C di dalam perintah hanya menghentikan perintah itu.
@@ -20,4 +20,5 @@ Semua perubahan penting dicatat di sini. Format mengikuti [Keep a Changelog](htt
 - `fisio rapikan`: 9 kategori, penanganan bentrok nama, `--batal`, `--lama` ke Tong Sampah, jadwal systemd harian.
 - Menu interaktif, `doctor`, `config`, `init`, pelengkapan bash & zsh, man page, pemasang/pencopot, test suite, CI.
 
+[1.0.1]: https://github.com/Raditt10/fisio/releases/tag/v1.0.1
 [1.0.0]: https://github.com/Raditt10/fisio/releases/tag/v1.0.0
