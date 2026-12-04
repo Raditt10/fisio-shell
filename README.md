@@ -5,8 +5,8 @@
 <p>
   <a href="https://github.com/Raditt10/fisio/actions/workflows/ci.yml"><img src="https://github.com/Raditt10/fisio/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/lisensi-MIT-2dd4bf.svg" alt="Lisensi MIT"></a>
-  <img src="https://img.shields.io/badge/bash-%E2%89%A5%204.0-4ade80.svg?logo=gnubash&logoColor=white" alt="Bash 4+">
-  <img src="https://img.shields.io/badge/platform-Linux-0f172a.svg?logo=linux&logoColor=white" alt="Linux">
+  <img src="https://img.shields.io/badge/bash-%E2%89%A5%204.0-4ade80.svg" alt="Bash 4+">
+  <img src="https://img.shields.io/badge/platform-Linux-0f172a.svg" alt="Linux">
   <img src="https://img.shields.io/badge/dependensi-nol-2dd4bf.svg" alt="Tanpa dependensi">
 </p>
 
@@ -14,12 +14,12 @@
 Pantau kesehatan sistem, bersihkan sampah, kelola port, lompat ke proyek,<br>dan rapikan folder Downloads, semuanya dari terminal dengan aman.</p>
 
 <p>
-  <a href="#-instalasi">Instalasi</a> ·
-  <a href="#-fitur">Fitur</a> ·
-  <a href="#-penggunaan">Penggunaan</a> ·
+  <a href="#instalasi">Instalasi</a> ·
+  <a href="#fitur">Fitur</a> ·
+  <a href="#penggunaan">Penggunaan</a> ·
   <a href="https://raditt10.github.io/fisio/">Situs</a> ·
   <a href="docs/panduan/README.md">Panduan lengkap</a> ·
-  <a href="#-faq">FAQ</a>
+  <a href="#faq">FAQ</a>
 </p>
 
 <img src="docs/assets/preview/menu.png" alt="Menu interaktif fisio" width="720">
@@ -28,15 +28,15 @@ Pantau kesehatan sistem, bersihkan sampah, kelola port, lompat ke proyek,<br>dan
 
 ---
 
-## ✨ Fitur
+## Fitur
 
-| | Perintah | Kegunaan |
-|---|---|---|
-| 🩺 | **`fisio sehat`** | CPU, RAM, swap/zram, suhu, disk, baterai, dan aplikasi paling boros dalam satu layar, lengkap dengan **saran** yang bisa langsung kamu lakukan. |
-| 🧹 | **`fisio bersih`** | Pindai lalu bersihkan Tong Sampah, thumbnail, cache developer (pip/npm/go…), APT, journal, snap lama, Docker, `node_modules` terlupa, dan Homebrew. **Selalu pratinjau dulu.** |
-| 🔌 | **`fisio port`** | "Port 3000 dipakai siapa?" Lihat proses, folder, dan umurnya, lalu hentikan dengan sopan (SIGTERM, baru SIGKILL bila perlu). |
-| 🚀 | **`fisio proyek`** | Temukan semua repo dan proyekmu, pilih dengan pencarian *fuzzy*, lalu `cd` atau buka di editor. Proyek yang terakhir dibuka muncul paling atas. |
-| 🗂️ | **`fisio rapikan`** | Rapikan `~/Downloads` ke folder Gambar, Dokumen, Installer, dan lainnya. **Bisa di-undo**, bisa dijadwalkan harian. |
+| Perintah | Kegunaan |
+|---|---|
+| **`fisio sehat`** | CPU, RAM, swap/zram, suhu, disk, baterai, dan aplikasi paling boros dalam satu layar, lengkap dengan **saran** yang bisa langsung kamu lakukan. |
+| **`fisio bersih`** | Pindai lalu bersihkan Tong Sampah, thumbnail, cache developer (pip/npm/go…), APT, journal, snap lama, Docker, `node_modules` terlupa, dan Homebrew. **Selalu pratinjau dulu.** |
+| **`fisio port`** | "Port 3000 dipakai siapa?" Lihat proses, folder, dan umurnya, lalu hentikan dengan sopan (SIGTERM, baru SIGKILL bila perlu). |
+| **`fisio proyek`** | Temukan semua repo dan proyekmu, pilih dengan pencarian *fuzzy*, lalu `cd` atau buka di editor. Proyek yang terakhir dibuka muncul paling atas. |
+| **`fisio rapikan`** | Rapikan `~/Downloads` ke folder Gambar, Dokumen, Installer, dan lainnya. **Bisa di-undo**, bisa dijadwalkan harian. |
 
 **Kenapa fisio?**
 
@@ -46,7 +46,7 @@ Pantau kesehatan sistem, bersihkan sampah, kelola port, lompat ke proyek,<br>dan
 - **Berbahasa Indonesia**, dengan alias bahasa Inggris (`health`, `clean`, `project`, `tidy`).
 - **Mudah diskrip.** Tersedia keluaran `--json`, mode `--ringkas` untuk status bar, dan kode keluar yang jelas.
 
-## 📦 Instalasi
+## Instalasi
 
 **Sekali jalan:**
 
@@ -81,9 +81,9 @@ fisio          # menu interaktif
 ```
 </details>
 
-## 🧭 Penggunaan
+## Penggunaan
 
-### 🩺 `fisio sehat`: pemeriksaan kesehatan
+### `fisio sehat`: pemeriksaan kesehatan
 
 <img src="docs/assets/preview/sehat.png" alt="fisio sehat" width="760">
 
@@ -98,7 +98,7 @@ Memori per aplikasi dihitung dengan **PSS** (memori bersama dibagi adil), jadi a
 
 <img src="docs/assets/preview/sehat-ringkas.png" alt="fisio sehat --ringkas" width="620">
 
-### 🧹 `fisio bersih`: kosongkan ruang disk
+### `fisio bersih`: kosongkan ruang disk
 
 <img src="docs/assets/preview/bersih.png" alt="fisio bersih" width="760">
 
@@ -111,7 +111,7 @@ fisio bersih --semua               # sertakan target opsional (cache browser)
 
 Target bertanda ● dipilih secara bawaan dan ○ bersifat opsional. Target bertanda **sudo** meminta kata sandi sekali di awal. Di akhir, fisio melaporkan ruang yang benar-benar dibebaskan dan perubahan ruang kosong di `/`.
 
-### 🔌 `fisio port`: siapa yang memakai port?
+### `fisio port`: siapa yang memakai port?
 
 <table><tr>
 <td><img src="docs/assets/preview/port.png" alt="fisio port" width="100%"></td>
@@ -128,7 +128,7 @@ npm run dev -- --port $(fisio port --bebas 5173)   # cari port bebas
 
 Kolom **AKSES** langsung menunjukkan apakah layanan **terbuka ke jaringan** (`semua`) atau **hanya lokal**.
 
-### 🚀 `fisio proyek` & `fp`: lompat ke proyek
+### `fisio proyek` & `fp`: lompat ke proyek
 
 <img src="docs/assets/preview/proyek.png" alt="fisio proyek" width="760">
 
@@ -141,7 +141,7 @@ fisio proyek --daftar      # tabel semua proyek
 
 fisio mengenali repo git dan proyek Node, Go, Rust, Python, PHP, Java, Ruby, Flutter, Deno, Elixir, C/C++, Docker, dan Make. Atur folder yang dipindai dengan `fisio config edit` (`FISIO_PROJECT_DIRS`).
 
-### 🗂️ `fisio rapikan`: Downloads yang rapi
+### `fisio rapikan`: Downloads yang rapi
 
 <img src="docs/assets/preview/rapikan.png" alt="fisio rapikan" width="620">
 
@@ -154,7 +154,7 @@ fisio rapikan --jadwal pasang   # rapikan otomatis setiap hari (systemd --user)
 
 Unduhan yang belum selesai (`.part`, `.crdownload`), file tersembunyi, subfolder, dan file yang baru berumur kurang dari 2 menit **tidak disentuh**. Nama yang bentrok otomatis menjadi `foto (1).jpg`.
 
-## ⚙️ Konfigurasi
+## Konfigurasi
 
 ```bash
 fisio config          # lihat nilai aktif
@@ -172,7 +172,7 @@ FISIO_NODE_MODULES_DAYS=45
 
 Daftar lengkap variabel ada di [Panduan › Konfigurasi](docs/panduan/konfigurasi.md).
 
-## 🐚 Integrasi shell
+## Integrasi shell
 
 Proses anak tidak bisa mengubah folder shell induk. Karena itu, tambahkan baris berikut ke `~/.zshrc` atau `~/.bashrc` (pemasang bisa melakukannya untukmu):
 
@@ -182,7 +182,7 @@ eval "$(fisio init zsh)"    # atau: fisio init bash
 
 Baris ini menambahkan fungsi **`fp`** dan pelengkapan *tab* untuk semua perintah dan opsi.
 
-## 📚 Dokumentasi
+## Dokumentasi
 
 - [Panduan lengkap](docs/panduan/README.md): instalasi, setiap perintah, konfigurasi, dan resep otomasi
 - [Referensi perintah](docs/panduan/perintah.md)
@@ -190,7 +190,7 @@ Baris ini menambahkan fungsi **`fp`** dan pelengkapan *tab* untuk semua perintah
 - [Keamanan & cara kerja](docs/panduan/keamanan.md)
 - `man fisio` setelah terpasang
 
-## ❓ FAQ
+## FAQ
 
 <details>
 <summary><b>Apakah <code>fisio bersih</code> aman?</b></summary>
@@ -216,7 +216,7 @@ Belum. fisio membaca `/proc` dan `/sys` langsung, sehingga hanya berjalan di Lin
 Jalankan `fisio rapikan --batal`. Setiap perapian dicatat di `~/.local/state/fisio/rapikan/`.
 </details>
 
-## 🤝 Kontribusi
+## Kontribusi
 
 Kontribusi sangat diterima! Baca [CONTRIBUTING.md](CONTRIBUTING.md), lalu:
 
@@ -225,10 +225,10 @@ make check     # shellcheck + test suite
 make preview   # buat ulang gambar dokumentasi
 ```
 
-## 📄 Lisensi
+## Lisensi
 
 [MIT](LICENSE) © 2026 Raditt10
 
 <div align="center">
-<sub>Dibuat dengan ❤️ dan banyak <code>bash</code> · <img src="docs/assets/logo.png" width="14" alt=""> fisio</sub>
+<sub>Dibuat dengan banyak <code>bash</code> · fisio</sub>
 </div>
