@@ -4,7 +4,6 @@
 
 <p>
   <a href="https://github.com/Raditt10/fisio/actions/workflows/ci.yml"><img src="https://github.com/Raditt10/fisio/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/lisensi-MIT-2dd4bf.svg" alt="Lisensi MIT"></a>
   <img src="https://img.shields.io/badge/bash-%E2%89%A5%204.0-4ade80.svg" alt="Bash 4+">
   <img src="https://img.shields.io/badge/platform-Linux-0f172a.svg" alt="Linux">
   <img src="https://img.shields.io/badge/dependensi-nol-2dd4bf.svg" alt="Tanpa dependensi">
@@ -224,10 +223,6 @@ Kontribusi sangat diterima! Baca [CONTRIBUTING.md](CONTRIBUTING.md), lalu:
 make check     # shellcheck + test suite
 make preview   # buat ulang gambar dokumentasi
 ```
-
-## Lisensi
-
-[MIT](LICENSE) © 2026 Raditt10
 
 <div align="center">
 <sub>Dibuat dengan banyak <code>bash</code> · fisio</sub>

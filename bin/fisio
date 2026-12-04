@@ -4,7 +4,7 @@
 #   Pantau kesehatan, bersihkan sampah, kelola port, lompat ke proyek,
 #   dan rapikan folder Downloads — semuanya dari satu perintah.
 #
-#   https://github.com/Raditt10/fisio  ·  Lisensi MIT
+#   https://github.com/Raditt10/fisio
 #
 set -o pipefail
 

@@ -63,7 +63,6 @@ say "Memasang ke $DEST"
 mkdir -p "$DEST" "$BIN_DIR" "$MAN_DIR" "$ZSH_COMP_DIR" "$BASH_COMP_DIR"
 rm -rf "${DEST:?}/bin" "${DEST:?}/lib" "${DEST:?}/completions"
 cp -R "$SRC/bin" "$SRC/lib" "$SRC/completions" "$DEST/"
-cp "$SRC/LICENSE" "$DEST/" 2>/dev/null || true
 chmod +x "$DEST/bin/fisio"
 ln -sfn "$DEST/bin/fisio" "$BIN_DIR/fisio"
 ok "Perintah: $BIN_DIR/fisio"
