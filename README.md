@@ -33,7 +33,6 @@ Pantau kesehatan sistem, bersihkan sampah, kelola port, lompat ke proyek,<br>dan
 - **`fisio cek`** menggantikan `fisio sehat` (nama lama tetap jalan). Selain kesehatan sistem, kini kamu bisa **melihat semua proses dan menghentikannya** langsung dari laporan.
 - **Atur folder proyek tanpa menyunting file:** `fisio config proyek`. Cukup sebutkan letaknya, salah ketik umum ditebak otomatis.
 - **Data lebih akurat:** baterai tahu kapan charger terpasang, CPU menampilkan model serta inti fisik dan utas.
-- **Logo baru:** monogram "fi" yang minimalis.
 
 Rincian lengkap ada di [CHANGELOG](CHANGELOG.md).
 
