@@ -1,4 +1,4 @@
-.TH FISIO 1 "Desember 2026" "fisio 1.0.1" "Perintah Pengguna"
+.TH FISIO 1 "Desember 2026" "fisio 1.1.0" "Perintah Pengguna"
 .SH NAMA
 fisio \- rawat sistem Linux dari terminal: pantau, bersihkan, kelola port, lompat ke proyek, rapikan Downloads
 .SH RINGKASAN
@@ -12,10 +12,12 @@ membuka menu interaktif. Semua aksi yang menghapus atau memindahkan file menampi
 pratinjau dan meminta konfirmasi terlebih dahulu.
 .SH PERINTAH
 .TP
-.BR sehat " [" \-w " [DETIK]] [" \-r "] [" \-j "] [" \-n " N]"
+.BR cek " [" \-w " [DETIK]] [" \-r "] [" \-j "] [" \-n " N]"
 Laporan CPU, RAM, swap/zram, suhu, baterai, disk, aplikasi terberat, dan saran.
 \fB\-w\fR/\fB\-\-pantau\fR memperbarui terus-menerus, \fB\-r\fR/\fB\-\-ringkas\fR mencetak satu baris,
 \fB\-j\fR/\fB\-\-json\fR mencetak JSON.
+\fB\-p\fR/\fB\-\-proses\fR [NAMA] menampilkan semua proses,
+\fB\-k\fR/\fB\-\-matikan\fR PID|NAMA... menghentikan proses (\fB\-f\fR untuk SIGKILL).
 .TP
 .BR bersih " [" \-n "] [" \-a "] [" \-o " ID,...] [" \-s " ID,...] [" \-l "] [" \-v ]
 Pindai dan bersihkan Tong Sampah, thumbnail, cache developer, APT, journal, snap lama,
@@ -39,7 +41,7 @@ mengembalikan perapian terakhir. \fB\-\-lama\fR membuang file lama ke Tong Sampa
 .B doctor
 Periksa dependensi dan pemasangan.
 .TP
-.BR config " [show|init|edit|path]"
+.BR config " [show|proyek [FOLDER...]|init|path]"
 Kelola konfigurasi.
 .TP
 .BR init " bash|zsh"
@@ -67,7 +69,7 @@ Folder yang dipindai \fBproyek\fR (dipisah titik dua).
 Folder yang dirapikan.
 .TP
 .BR FISIO_WARN_MEM ", " FISIO_WARN_DISK ", " FISIO_WARN_TEMP " ..."
-Ambang peringatan \fBsehat\fR.
+Ambang peringatan \fBcek\fR.
 .TP
 .B FISIO_COLOR
 \fBauto\fR, \fBalways\fR, atau \fBnever\fR.
@@ -85,7 +87,7 @@ Cache daftar proyek.
 0 berhasil, 1 gagal, 2 penggunaan salah, 130 dibatalkan.
 .SH CONTOH
 .nf
-fisio sehat \-\-pantau 1
+fisio cek \-\-pantau 1
 fisio bersih \-\-uji \-\-detail
 fisio port 3000 \-\-matikan
 fp api

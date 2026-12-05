@@ -2,7 +2,7 @@
 # fisio — inti: warna, log, utilitas umum.
 # File ini di-source oleh bin/fisio; jangan dijalankan langsung.
 
-FISIO_VERSION="1.0.1"
+FISIO_VERSION="1.1.0"
 
 FISIO_CONFIG_DIR="${FISIO_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/fisio}"
 FISIO_STATE_DIR="${FISIO_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/fisio}"

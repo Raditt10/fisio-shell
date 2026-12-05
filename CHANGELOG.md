@@ -2,6 +2,23 @@
 
 Semua perubahan penting dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), dan proyek ini memakai [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.1.0] - 2026-12-06
+
+### Diubah
+- `fisio sehat` berganti nama menjadi `fisio cek` (alias `check`). Nama lama `sehat` masih berjalan, jadi status bar dan alias lama tidak rusak.
+- `fisio config edit` tidak lagi membuka file konfigurasi di editor; sekarang sama dengan `fisio config proyek`.
+- Logo baru: monogram "fi" yang minimalis dengan warna teal ke hijau khas fisio. Banner dan gambar pratinjau diperbarui.
+
+### Ditambahkan
+- `fisio cek --proses [NAMA]`: daftar semua proses dengan PID, pengguna, memori (PSS), CPU, dan perintah.
+- `fisio cek --matikan <PID|NAMA>...` (`-f` untuk SIGKILL): hentikan proses langsung dari terminal, dengan satu konfirmasi.
+- Setelah `fisio cek` di terminal: ketik nomor aplikasi untuk melihat semua prosesnya, lalu ketik PID atau `semua` untuk menghentikannya.
+- `fisio config proyek [FOLDER...]`: sebutkan letak folder proyek lewat tanya-jawab (Tab melengkapi folder) atau langsung dari shell. Folder diperiksa (salah ketik umum seperti lupa `/` di awal atau `/media/Data` tanpa nama pengguna ditebak otomatis), disimpan, lalu proyek langsung dipindai.
+
+### Diperbaiki
+- Baterai: saat charger terpasang tapi firmware menahan pengisian (hampir penuh), status kini "charger terpasang · penuh" atau "pengisian ditahan", bukan "tidak mengisi".
+- CPU: jumlah inti kini inti fisik (mis. 8 inti/16 utas, bukan "16 inti"), dan nama model CPU ikut tampil. JSON: `cpu.cores` = inti fisik, `cpu.threads` baru.
+
 ## [1.0.1] - 2026-12-03
 
 ### Diperbaiki
@@ -20,5 +37,6 @@ Semua perubahan penting dicatat di sini. Format mengikuti [Keep a Changelog](htt
 - `fisio rapikan`: 9 kategori, penanganan bentrok nama, `--batal`, `--lama` ke Tong Sampah, jadwal systemd harian.
 - Menu interaktif, `doctor`, `config`, `init`, pelengkapan bash & zsh, man page, pemasang/pencopot, test suite, CI.
 
+[1.1.0]: https://github.com/Raditt10/fisio/releases/tag/v1.1.0
 [1.0.1]: https://github.com/Raditt10/fisio/releases/tag/v1.0.1
 [1.0.0]: https://github.com/Raditt10/fisio/releases/tag/v1.0.0

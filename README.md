@@ -4,6 +4,7 @@
 
 <p>
   <a href="https://github.com/Raditt10/fisio/actions/workflows/ci.yml"><img src="https://github.com/Raditt10/fisio/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/versi-1.1.0-2dd4bf.svg" alt="Versi 1.1.0">
   <img src="https://img.shields.io/badge/bash-%E2%89%A5%204.0-4ade80.svg" alt="Bash 4+">
   <img src="https://img.shields.io/badge/platform-Linux-0f172a.svg" alt="Linux">
   <img src="https://img.shields.io/badge/dependensi-nol-2dd4bf.svg" alt="Tanpa dependensi">
@@ -27,11 +28,20 @@ Pantau kesehatan sistem, bersihkan sampah, kelola port, lompat ke proyek,<br>dan
 
 ---
 
+## Baru di 1.1.0
+
+- **`fisio cek`** menggantikan `fisio sehat` (nama lama tetap jalan). Selain kesehatan sistem, kini kamu bisa **melihat semua proses dan menghentikannya** langsung dari laporan.
+- **Atur folder proyek tanpa menyunting file:** `fisio config proyek`. Cukup sebutkan letaknya, salah ketik umum ditebak otomatis.
+- **Data lebih akurat:** baterai tahu kapan charger terpasang, CPU menampilkan model serta inti fisik dan utas.
+- **Logo baru:** monogram "fi" yang minimalis.
+
+Rincian lengkap ada di [CHANGELOG](CHANGELOG.md).
+
 ## Fitur
 
 | Perintah | Kegunaan |
 |---|---|
-| **`fisio sehat`** | CPU, RAM, swap/zram, suhu, disk, baterai, dan aplikasi paling boros dalam satu layar, lengkap dengan **saran** yang bisa langsung kamu lakukan. |
+| **`fisio cek`** | CPU, RAM, swap/zram, suhu, disk, baterai, dan aplikasi paling boros dalam satu layar, lengkap dengan **saran**. Buka semua proses sebuah aplikasi dan **hentikan langsung** dari sini. |
 | **`fisio bersih`** | Pindai lalu bersihkan Tong Sampah, thumbnail, cache developer (pip/npm/go…), APT, journal, snap lama, Docker, `node_modules` terlupa, dan Homebrew. **Selalu pratinjau dulu.** |
 | **`fisio port`** | "Port 3000 dipakai siapa?" Lihat proses, folder, dan umurnya, lalu hentikan dengan sopan (SIGTERM, baru SIGKILL bila perlu). |
 | **`fisio proyek`** | Temukan semua repo dan proyekmu, pilih dengan pencarian *fuzzy*, lalu `cd` atau buka di editor. Proyek yang terakhir dibuka muncul paling atas. |
@@ -41,8 +51,8 @@ Pantau kesehatan sistem, bersihkan sampah, kelola port, lompat ke proyek,<br>dan
 
 - **Aman secara bawaan.** Setiap aksi yang menghapus atau memindahkan file selalu menampilkan rencana dulu, meminta konfirmasi, dan menolak path berbahaya (`/`, `$HOME`, `/usr`, …). File lama dibuang ke Tong Sampah, bukan dihapus permanen.
 - **Tanpa dependensi.** Cukup bash ≥ 4 dan perkakas standar Linux (`ps`, `df`, `ss`, `find`). `fzf` opsional untuk pemilih yang lebih enak.
-- **Cepat.** `fisio sehat` selesai dalam ±0,7 detik dan membaca `/proc` langsung, tanpa daemon.
-- **Berbahasa Indonesia**, dengan alias bahasa Inggris (`health`, `clean`, `project`, `tidy`).
+- **Cepat.** `fisio cek` selesai dalam ±0,7 detik dan membaca `/proc` langsung, tanpa daemon.
+- **Berbahasa Indonesia**, dengan alias bahasa Inggris (`check`, `clean`, `project`, `tidy`).
 - **Mudah diskrip.** Tersedia keluaran `--json`, mode `--ringkas` untuk status bar, dan kode keluar yang jelas.
 
 ## Instalasi
@@ -82,20 +92,30 @@ fisio          # menu interaktif
 
 ## Penggunaan
 
-### `fisio sehat`: pemeriksaan kesehatan
+### `fisio cek`: kesehatan sistem & proses
 
-<img src="docs/assets/preview/sehat.png" alt="fisio sehat" width="760">
+<img src="docs/assets/preview/cek.png" alt="fisio cek" width="760">
 
 ```bash
-fisio sehat                 # laporan lengkap + saran
-fisio sehat --pantau 1      # perbarui tiap detik (seperti top, tapi ramah)
-fisio sehat --ringkas       # satu baris, cocok untuk i3/polybar/tmux
-fisio sehat --json | jq .   # untuk skrip & monitoring
+fisio cek                 # laporan lengkap + saran
+fisio cek --pantau 1      # perbarui tiap detik (seperti top, tapi ramah)
+fisio cek --ringkas       # satu baris, cocok untuk i3/polybar/tmux
+fisio cek --json | jq .   # untuk skrip & monitoring
 ```
+
+**Lihat dan hentikan proses.** Di bawah laporan, ketik nomor aplikasi (mis. `1` untuk brave) untuk melihat semua prosesnya, atau `p` untuk semua proses di sistem. Lalu ketik PID yang mau dihentikan, atau `semua`. Bisa juga langsung dari shell:
+
+```bash
+fisio cek --proses brave      # PID, pengguna, memori, CPU, dan perintah tiap proses
+fisio cek --matikan brave     # hentikan semua proses bernama persis "brave"
+fisio cek --matikan 4123 -f   # hentikan satu PID dengan SIGKILL
+```
+
+fisio selalu meminta konfirmasi sekali sebelum menghentikan, mengirim SIGTERM dulu (aplikasi sempat menyimpan pekerjaannya), dan tidak pernah menyentuh PID 1 atau dirinya sendiri.
 
 Memori per aplikasi dihitung dengan **PSS** (memori bersama dibagi adil), jadi angkanya tidak membengkak seperti RSS untuk aplikasi multi-proses seperti browser. Rasio kompresi zram dan status pelindung OOM (`earlyoom`, `nohang`, `systemd-oomd`) ikut ditampilkan.
 
-<img src="docs/assets/preview/sehat-ringkas.png" alt="fisio sehat --ringkas" width="620">
+<img src="docs/assets/preview/cek-ringkas.png" alt="fisio cek --ringkas" width="620">
 
 ### `fisio bersih`: kosongkan ruang disk
 
@@ -138,7 +158,7 @@ fisio proyek web --buka    # buka di VS Code / $EDITOR
 fisio proyek --daftar      # tabel semua proyek
 ```
 
-fisio mengenali repo git dan proyek Node, Go, Rust, Python, PHP, Java, Ruby, Flutter, Deno, Elixir, C/C++, Docker, dan Make. Atur folder yang dipindai dengan `fisio config edit` (`FISIO_PROJECT_DIRS`).
+fisio mengenali repo git dan proyek Node, Go, Rust, Python, PHP, Java, Ruby, Flutter, Deno, Elixir, C/C++, Docker, dan Make. Sebutkan letak proyek kamu sekali saja: `fisio config proyek ~/kode` (atau tanpa argumen untuk tanya-jawab).
 
 ### `fisio rapikan`: Downloads yang rapi
 
@@ -155,15 +175,18 @@ Unduhan yang belum selesai (`.part`, `.crdownload`), file tersembunyi, subfolder
 
 ## Konfigurasi
 
+Hal pertama yang perlu diatur adalah letak folder proyek. Tidak perlu menyunting file:
+
 ```bash
-fisio config          # lihat nilai aktif
-fisio config init     # buat ~/.config/fisio/config.sh dari templat
-fisio config edit     # buka di $EDITOR
+fisio config proyek                         # tanya-jawab, Tab untuk melengkapi folder
+fisio config proyek ~/kode /media/data/kode # atau langsung sebutkan foldernya
+fisio config                                # lihat semua nilai yang aktif
 ```
+
+Pengaturan lain (ambang peringatan, editor, dan sebagainya) ada di `~/.config/fisio/config.sh`. Buat file itu dengan `fisio config init`:
 
 ```bash
 # ~/.config/fisio/config.sh
-FISIO_PROJECT_DIRS=("$HOME/projects" "/media/data/kode")
 FISIO_EDITOR=code
 FISIO_WARN_MEM=90
 FISIO_NODE_MODULES_DAYS=45
@@ -201,6 +224,18 @@ Ya. fisio hanya menyentuh lokasi cache yang terdefinisi jelas (lihat `fisio bers
 <summary><b>Kenapa beberapa port menampilkan PID "-"?</b></summary>
 
 Proses itu milik pengguna lain atau sistem (mis. `sshd`). Linux hanya mengizinkan melihat detailnya dengan hak root: `sudo fisio port`.
+</details>
+
+<details>
+<summary><b>Apakah <code>fisio sehat</code> masih bisa dipakai?</b></summary>
+
+Bisa. Sejak 1.1.0 namanya `fisio cek`, tapi `sehat` dan `health` tetap berjalan sebagai alias, jadi status bar dan alias lama tidak perlu diubah.
+</details>
+
+<details>
+<summary><b>Kenapa baterai tertulis "charger terpasang · penuh" padahal belum 100%?</b></summary>
+
+Banyak laptop berhenti mengisi saat baterai hampir penuh (atau mencapai batas pengisian) agar baterai lebih awet. Linux melaporkannya sebagai "Not charging". fisio memeriksa charger juga, jadi kamu tahu laptop sedang dicolok dan pengisian sengaja ditahan.
 </details>
 
 <details>
