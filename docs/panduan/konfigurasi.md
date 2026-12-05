@@ -70,7 +70,7 @@ FISIO_PROJECT_DIRS="$HOME/kode:/media/data/proyek" fisio proyek --daftar   # pis
 |---|---|---|
 | `FISIO_COLOR` | `auto` | `auto`, `always`, atau `never` |
 | `NO_COLOR` | – | Bila diisi, warna dimatikan ([no-color.org](https://no-color.org)) |
-| `FISIO_NO_FZF` | `0` | `1` = selalu pakai menu bernomor |
+| `FISIO_NO_FZF` | `0` | `1` = jangan pakai fzf, selalu pemilih panah ↑↓ |
 | `FISIO_CONFIG_FILE` | `~/.config/fisio/config.sh` | Lokasi konfigurasi |
 | `FISIO_STATE_DIR` | `~/.local/state/fisio` | Riwayat proyek & log perapian |
 | `FISIO_CACHE_DIR` | `~/.cache/fisio` | Cache daftar proyek |

@@ -39,7 +39,7 @@ Pemeriksaan kesehatan sistem dalam satu layar, plus daftar proses dan penghenti 
 | `-k`, `--matikan <PID\|NAMA>...` | Hentikan proses berdasarkan PID atau nama persis; minta konfirmasi sekali |
 | `-f`, `--paksa` | Pakai SIGKILL langsung (bawaan: SIGTERM, lalu tawarkan SIGKILL) |
 
-Di terminal, setelah laporan muncul, ketik **nomor aplikasi** untuk melihat semua prosesnya (atau `p` untuk semua proses), lalu ketik PID atau `semua` untuk menghentikannya. PID 1 dan proses fisio sendiri selalu dilewati.
+Di terminal, setelah laporan muncul, pilih **aplikasi** dengan ↑/↓ untuk melihat semua prosesnya (atau **Semua proses**), lalu ketik PID atau `semua` untuk menghentikannya. PID 1 dan proses fisio sendiri selalu dilewati.
 
 **Yang diukur**
 

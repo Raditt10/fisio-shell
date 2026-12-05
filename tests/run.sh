@@ -87,6 +87,18 @@ test_core_trash_fallback() {
   [[ -f "$XDG_DATA_HOME/Trash/info/hapusaku.txt.trashinfo" ]] || fail "trashinfo tidak dibuat"
 }
 
+test_ui_arrow_choose() {
+  local keys="$TMP/tombol" -a items=(satu dua "Tiga"$'\t'"nilai-3" empat)
+  _pick() { printf '%b' "$1" >"$keys"; FISIO_TTY=$keys fisio::ui::_arrow_choose "Pilih" "${items[@]}" 2>/dev/null; }
+  eq "$(_pick '\e[B\e[B\n')" "nilai-3" "↓↓ Enter: nilai dari kolom tab"
+  eq "$(_pick '\e[A\n')" "empat" "↑ dari atas memutar ke bawah"
+  eq "$(_pick 'jjk\n')" "dua" "j/k"
+  eq "$(_pick '\n')" "satu" "Enter langsung"
+  not_ _pick 'q'
+  not_ _pick '\e'
+  unset -f _pick
+}
+
 test_ui_bar() {
   eq "$(fisio::ui::bar 50 10)" "█████░░░░░"
   eq "$(fisio::ui::bar 0 4)" "░░░░"

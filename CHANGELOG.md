@@ -2,6 +2,12 @@
 
 Semua perubahan penting dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), dan proyek ini memakai [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+
+### Diubah
+- Menu dan pemilih proyek tanpa fzf kini memakai tombol panah: ↑/↓ (atau j/k) untuk memilih, Enter untuk membuka, Esc/q untuk batal. Tidak perlu mengetik nomor lagi. Setelah memilih, menu diringkas menjadi satu baris.
+- Setelah `fisio cek`, aplikasi yang mau dilihat prosesnya juga dipilih dengan ↑/↓.
+
 ## [1.1.0] - 2026-12-06
 
 ### Diubah

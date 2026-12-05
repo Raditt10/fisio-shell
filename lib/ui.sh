@@ -71,7 +71,8 @@ fisio::ui::badge() {
 }
 
 # Pemilih interaktif. Item berupa "tampilan<TAB>nilai" (atau teks biasa).
-# Nilai pilihan dicetak ke stdout. Memakai fzf bila ada, jika tidak menu bernomor.
+# Nilai pilihan dicetak ke stdout. Memakai fzf bila ada, jika tidak pemilih panah ↑/↓
+# (menu bernomor hanya untuk terminal tanpa dukungan kursor).
 # fisio::ui::choose "Judul" [--preview CMD] [--query Q] -- item...
 fisio::ui::choose() {
   local title=$1; shift
@@ -99,6 +100,11 @@ fisio::ui::choose() {
     return
   fi
 
+  if [[ -t 2 && "${TERM:-dumb}" != dumb ]]; then
+    fisio::ui::_arrow_choose "$title" "${items[@]}"
+    return
+  fi
+
   local i reply it
   {
     printf '\n  %s%s%s\n\n' "$C_BOLD" "$title" "$C_RESET"
@@ -114,6 +120,67 @@ fisio::ui::choose() {
   it=${items[$((reply - 1))]}
   printf '%s\n' "${it#*$'\t'}"
 }
+
+# Pemilih panah: ↑/↓ atau j/k memindah, Enter memilih, Esc/q batal.
+# Berjalan di subshell agar trap pemulih kursor tidak bocor ke pemanggil.
+# FISIO_TTY: sumber tombol (bawaan /dev/tty; test memakai file berisi tombol).
+fisio::ui::_arrow_choose() (
+  local title=$1; shift
+  local -a items=("$@")
+  local n=${#items[@]} sel=0 top=0 rows key rest i it tty=${FISIO_TTY:-/dev/tty} drawn=0
+  rows=$(( $(tput lines 2>/dev/null || echo 24) - 8 ))
+  (( rows > 15 )) && rows=15
+  (( rows > n )) && rows=$n
+  (( rows < 1 )) && rows=1
+  # Sembunyikan kursor & matikan pembungkusan baris (baris panjang dipotong, bukan turun).
+  trap 'printf "\e[?25h\e[?7h" >&2' EXIT
+  trap 'exit 130' INT
+  exec 3<"$tty" || exit 1
+  printf '\n  %s%s%s\n\n\e[?25l\e[?7l' "$C_BOLD" "$title" "$C_RESET" >&2
+
+  _draw() {
+    (( drawn )) && printf '\e[%dA' $((rows + 2)) >&2
+    drawn=1
+    for ((i = top; i < top + rows; i++)); do
+      it=${items[i]%%$'\t'*}
+      if (( i == sel )); then printf '\e[2K  %s› %s%s\n' "$C_TEAL$C_BOLD" "$it" "$C_RESET" >&2
+      else printf '\e[2K    %s%s%s\n' "$C_GRAY" "$it" "$C_RESET" >&2; fi
+    done
+    local pos=""
+    (( n > rows )) && pos=" · $((sel + 1))/$n"
+    printf '\e[2K\n\e[2K  %s↑↓ pilih · Enter buka · Esc batal%s%s\n' "$C_GRAY" "$pos" "$C_RESET" >&2
+  }
+  # Ringkas jadi satu baris "Judul › pilihan" setelah selesai.
+  _done() {
+    printf '\e[%dA\r\e[J  %s%s%s' $((rows + 4)) "$C_BOLD" "$title" "$C_RESET" >&2
+    local label=${1:-}
+    label=${label#"${label%%[! ]*}"} label=${label%%  *}  # kolom pertama saja
+    [[ -n "$label" ]] && printf '  %s›%s %s%s' "$C_TEAL" "$C_RESET" "$label" "$C_RESET" >&2
+    printf '\n' >&2
+  }
+
+  while :; do
+    _draw
+    IFS= read -rsn1 -u 3 key || { _done; exit 1; }
+    case "$key" in
+      $'\e')
+        IFS= read -rsn2 -t 0.05 -u 3 rest || rest=""
+        case "$rest" in
+          '[A' | OA) key=k ;;
+          '[B' | OB) key=j ;;
+          *) _done; exit 1 ;;  # Esc saja
+        esac ;;
+      "") it=${items[sel]}; _done "${it%%$'\t'*}"; printf '%s\n' "${it#*$'\t'}"; exit 0 ;;
+      q | Q) _done; exit 1 ;;
+    esac
+    case "$key" in
+      k) sel=$(( (sel - 1 + n) % n )) ;;
+      j) sel=$(( (sel + 1) % n )) ;;
+    esac
+    (( sel < top )) && top=$sel
+    (( sel >= top + rows )) && top=$(( sel - rows + 1 ))
+  done
+)
 
 # Spinner sederhana untuk proses panjang:  fisio::ui::spin "pesan" perintah...
 fisio::ui::spin() {

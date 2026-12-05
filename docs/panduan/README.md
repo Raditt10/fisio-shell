@@ -32,7 +32,7 @@ fisio/
 ├── bin/fisio                 # titik masuk
 ├── lib/
 │   ├── core.sh               # warna, log, format angka, penghapusan aman
-│   ├── ui.sh                 # logo, judul, bar, pemilih (fzf/menu bernomor)
+│   ├── ui.sh                 # logo, judul, bar, pemilih (fzf/panah ↑↓)
 │   ├── config.sh             # nilai bawaan & pemuatan konfigurasi
 │   └── commands/
 │       ├── _main.sh          # dispatcher, menu, doctor, config, init

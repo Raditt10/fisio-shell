@@ -239,7 +239,7 @@ fisio::cmd::proyek() {
     pick=${rows[0]#*$'\t'}
   else
     fisio::is_tty || [[ -t 2 ]] || fisio::die "Butuh terminal interaktif untuk memilih proyek."
-    # Menu bernomor tanpa fzf: saring dulu bila daftarnya panjang
+    # Tanpa fzf: saring dulu bila daftarnya panjang
     if ! fisio::has fzf && (( ${#rows[@]} > 30 )) && [[ -z "$query" ]]; then
       local q
       printf '  %s?%s Ada %d proyek. Ketik kata kunci untuk menyaring (Enter = tampilkan semua): ' \

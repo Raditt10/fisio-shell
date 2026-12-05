@@ -103,7 +103,7 @@ fisio cek --ringkas       # satu baris, cocok untuk i3/polybar/tmux
 fisio cek --json | jq .   # untuk skrip & monitoring
 ```
 
-**Lihat dan hentikan proses.** Di bawah laporan, ketik nomor aplikasi (mis. `1` untuk brave) untuk melihat semua prosesnya, atau `p` untuk semua proses di sistem. Lalu ketik PID yang mau dihentikan, atau `semua`. Bisa juga langsung dari shell:
+**Lihat dan hentikan proses.** Di bawah laporan, pilih aplikasi dengan ↑/↓ lalu Enter untuk melihat semua prosesnya, atau pilih **Semua proses**. Lalu ketik PID yang mau dihentikan, atau `semua`. Bisa juga langsung dari shell:
 
 ```bash
 fisio cek --proses brave      # PID, pengguna, memori, CPU, dan perintah tiap proses

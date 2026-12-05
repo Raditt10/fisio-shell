@@ -21,7 +21,7 @@ ${C_BOLD}OPSI${C_RESET}
   -f, --paksa, --force   Pakai SIGKILL langsung
   -h, --help             Tampilkan bantuan ini
 
-  Di terminal, ${C_BOLD}fisio cek${C_RESET} menawarkan: ketik nomor aplikasi untuk melihat
+  Di terminal, ${C_BOLD}fisio cek${C_RESET} menawarkan: pilih aplikasi dengan ↑/↓ untuk melihat
   semua prosesnya, lalu ketik PID (atau ${C_BOLD}semua${C_RESET}) untuk menghentikannya.
 
 ${C_BOLD}CONTOH${C_RESET}
@@ -530,17 +530,21 @@ fisio::cek::matikan() {
   return "$rc"
 }
 
-# Setelah laporan di terminal: nomor aplikasi → semua prosesnya.
+# Setelah laporan di terminal: pilih aplikasi → semua prosesnya.
 fisio::cek::_tawar() {
-  local reply
-  printf '  %sNomor aplikasi untuk lihat prosesnya · %sp%s%s semua proses · Enter lewati:%s ' \
-    "$C_GRAY" "$C_RESET$C_BOLD" "$C_RESET" "$C_GRAY" "$C_RESET"
-  read -r reply </dev/tty || return 0
-  if [[ "$reply" == [pP] ]]; then
-    fisio::cek::proses ""
-  elif [[ "$reply" =~ ^[0-9]+$ ]] && (( reply >= 1 && reply <= ${#S_APPS[@]} )); then
-    fisio::cek::proses "${S_APPS[reply - 1]%%$'\t'*}" 1
-  fi
+  local a name mem pick
+  local -a items=("Selesai"$'\t')
+  for a in "${S_APPS[@]}"; do
+    IFS=$'\t' read -r name mem _ <<<"$a"
+    items+=("$(printf '%-22s  %s' "$name" "$(fisio::human_bytes "$mem")")"$'\t'"$name")
+  done
+  items+=("Semua proses"$'\t'"*")
+  pick=$(fisio::ui::choose "Lihat proses aplikasi?" -- "${items[@]}") || return 0
+  case "$pick" in
+    "") ;;
+    "*") fisio::cek::proses "" ;;
+    *) fisio::cek::proses "$pick" 1 ;;
+  esac
   return 0
 }
 
