@@ -7,7 +7,7 @@ Terima kasih sudah mau membantu! 🎉
 ```bash
 git clone https://github.com/Raditt10/fisio.git
 cd fisio
-bin/fisio sehat          # jalankan langsung tanpa memasang
+bin/fisio cek          # jalankan langsung tanpa memasang
 make check               # shellcheck + test suite
 ```
 

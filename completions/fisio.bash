@@ -7,7 +7,7 @@ _fisio() {
   prev=${COMP_WORDS[COMP_CWORD-1]}
   cmd=${COMP_WORDS[1]:-}
 
-  local commands="sehat bersih port proyek rapikan doctor config init version help"
+  local commands="cek bersih port proyek rapikan doctor config init version help"
   local global="-y --yes --no-color -h --help -V --version"
 
   if (( COMP_CWORD == 1 )); then
@@ -16,8 +16,8 @@ _fisio() {
   fi
 
   case "$cmd" in
-    sehat | health)
-      COMPREPLY=($(compgen -W "-w --pantau -r --ringkas -j --json -n --top -h --help" -- "$cur")) ;;
+    cek | check | sehat | health)
+      COMPREPLY=($(compgen -W "-w --pantau -r --ringkas -j --json -n --top -p --proses -k --matikan -f --paksa -h --help" -- "$cur")) ;;
     bersih | clean)
       case "$prev" in
         -o | --hanya | --only | -s | --lewati | --skip)
@@ -35,7 +35,9 @@ _fisio() {
         --jadwal | --schedule) COMPREPLY=($(compgen -W "pasang hapus status" -- "$cur")); return ;;
       esac
       COMPREPLY=($(compgen -W "-n --uji -y --yes -d --folder -u --batal --lama --jadwal -v --detail -h --help" -- "$cur")) ;;
-    config) COMPREPLY=($(compgen -W "show init edit path" -- "$cur")) ;;
+    config)
+      if (( COMP_CWORD >= 3 )) && [[ "${COMP_WORDS[2]}" == proyek ]]; then COMPREPLY=($(compgen -d -- "$cur"))
+      else COMPREPLY=($(compgen -W "proyek show init path" -- "$cur")); fi ;;
     init) COMPREPLY=($(compgen -W "bash zsh" -- "$cur")) ;;
   esac
 }

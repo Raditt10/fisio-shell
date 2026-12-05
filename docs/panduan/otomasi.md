@@ -2,7 +2,7 @@
 
 ## Status bar
 
-`fisio sehat --ringkas` mencetak satu baris yang ringan (±0,4 detik):
+`fisio cek --ringkas` mencetak satu baris yang ringan (±0,4 detik):
 
 ```
 CPU 12% · RAM 64% · Swap 27% · Disk 68% · 75°C · Bat 97%
@@ -12,7 +12,7 @@ CPU 12% · RAM 64% · Swap 27% · Disk 68% · 75°C · Bat 97%
 
 ```ini
 [fisio]
-command=fisio --no-color sehat --ringkas
+command=fisio --no-color cek --ringkas
 interval=10
 ```
 
@@ -21,14 +21,14 @@ interval=10
 ```ini
 [module/fisio]
 type = custom/script
-exec = fisio --no-color sehat --ringkas
+exec = fisio --no-color cek --ringkas
 interval = 10
 ```
 
 **tmux**
 
 ```tmux
-set -g status-right '#(fisio --no-color sehat --ringkas)'
+set -g status-right '#(fisio --no-color cek --ringkas)'
 set -g status-interval 10
 ```
 
@@ -36,11 +36,11 @@ set -g status-interval 10
 
 ```bash
 # Kirim notifikasi bila RAM di atas 90%
-pct=$(fisio sehat --json | jq '.memory.percent')
-(( pct > 90 )) && notify-send "RAM ${pct}%" "$(fisio sehat --json | jq -r '.top_apps[0].name') paling boros"
+pct=$(fisio cek --json | jq '.memory.percent')
+(( pct > 90 )) && notify-send "RAM ${pct}%" "$(fisio cek --json | jq -r '.top_apps[0].name') paling boros"
 
 # Tampilkan semua saran
-fisio sehat --json | jq -r '.advice[].message'
+fisio cek --json | jq -r '.advice[].message'
 ```
 
 ## Jadwal
@@ -76,8 +76,8 @@ fp toko && code .
 ## Alias yang berguna
 
 ```bash
-alias sehat='fisio sehat'
+alias cek='fisio cek'
 alias bersih='fisio bersih'
-alias pantau='fisio sehat --pantau 1'
+alias pantau='fisio cek --pantau 1'
 alias kp='fisio port'          # "kill port"
 ```

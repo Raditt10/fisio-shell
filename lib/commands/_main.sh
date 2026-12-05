@@ -11,14 +11,14 @@ ${C_BOLD}PENGGUNAAN${C_RESET}
   fisio [perintah] [opsi]
 
 ${C_BOLD}PERINTAH${C_RESET}
-  ${C_TEAL}sehat${C_RESET}     ${C_GRAY}health${C_RESET}    Pantau CPU, RAM, swap/zram, suhu, disk, baterai & aplikasi terberat
+  ${C_TEAL}cek${C_RESET}       ${C_GRAY}check${C_RESET}     Pantau CPU, RAM, suhu, disk, baterai, lihat & hentikan proses
   ${C_TEAL}bersih${C_RESET}    ${C_GRAY}clean${C_RESET}     Bersihkan cache, log, Tong Sampah, Docker, snap & node_modules lama
   ${C_TEAL}port${C_RESET}      ${C_GRAY}port${C_RESET}      Lihat siapa yang memakai port dan hentikan prosesnya
   ${C_TEAL}proyek${C_RESET}    ${C_GRAY}project${C_RESET}   Cari & lompat ke folder proyek dengan pencarian fuzzy
   ${C_TEAL}rapikan${C_RESET}   ${C_GRAY}tidy${C_RESET}      Rapikan folder Downloads per jenis file (bisa di-undo)
 
   ${C_TEAL}doctor${C_RESET}              Periksa dependensi & pemasangan
-  ${C_TEAL}config${C_RESET} [init|edit]  Lihat atau ubah konfigurasi
+  ${C_TEAL}config${C_RESET} [proyek]     Atur letak folder proyek & lihat konfigurasi
   ${C_TEAL}init${C_RESET} <bash|zsh>     Cetak integrasi shell (fungsi ${C_BOLD}fp${C_RESET} & pelengkapan)
   ${C_TEAL}version${C_RESET}             Tampilkan versi
 
@@ -46,11 +46,11 @@ fisio::menu() {
   echo
   fisio::ui::logo
   printf '\n  %sRawat sistem Linux kamu dari terminal%s  %sv%s%s\n' "$C_GRAY" "$C_RESET" "$C_DIM" "$FISIO_VERSION" "$C_RESET"
-  status=$(FISIO_COLOR=never fisio::cmd::sehat --ringkas 2>/dev/null)
+  status=$(FISIO_COLOR=never fisio::cmd::cek --ringkas 2>/dev/null)
   printf '  %s●%s %s\n' "$C_GREEN" "$C_RESET" "$status"
 
   local -a items=(
-    "sehat     Periksa kesehatan sistem"
+    "cek       Periksa kesehatan & proses"
     "bersih    Bersihkan file sampah"
     "port      Kelola port yang terpakai"
     "proyek    Lompat ke folder proyek"
@@ -154,10 +154,7 @@ fisio::config_cmd() {
       fisio::config::template >"$FISIO_CONFIG_FILE"
       fisio::ok "Konfigurasi dibuat: $FISIO_CONFIG_FILE"
       ;;
-    edit)
-      [[ -f "$FISIO_CONFIG_FILE" ]] || { mkdir -p "$(dirname "$FISIO_CONFIG_FILE")"; fisio::config::template >"$FISIO_CONFIG_FILE"; }
-      "${VISUAL:-${EDITOR:-nano}}" "$FISIO_CONFIG_FILE"
-      ;;
+    proyek | project | edit) shift; fisio::config::project_dirs_cmd "$@" ;;
     path) echo "$FISIO_CONFIG_FILE" ;;
     show)
       fisio::ui::header "config" "$FISIO_CONFIG_FILE"
@@ -167,12 +164,24 @@ fisio::config_cmd() {
         FISIO_EDITOR FISIO_DOWNLOADS_DIR FISIO_TIDY_MIN_AGE_MIN FISIO_TIDY_OLD_DAYS; do
         printf '  %s%-26s%s %s\n' "$C_TEAL" "$v" "$C_RESET" "${!v:-${C_GRAY}(kosong)${C_RESET}}"
       done
-      printf '  %s%-26s%s %s\n' "$C_TEAL" "FISIO_PROJECT_DIRS" "$C_RESET" "${FISIO_PROJECT_DIRS[*]}"
+      printf '  %s%-26s%s %s\n' "$C_TEAL" "FISIO_PROJECT_DIRS" "$C_RESET" "${FISIO_PROJECT_DIRS[*]/#$HOME/\~}"
       echo
-      [[ -f "$FISIO_CONFIG_FILE" ]] || fisio::hint "Belum ada file konfigurasi. Buat dengan: fisio config init"
+      fisio::hint "Atur folder proyek: fisio config proyek"
       ;;
     -h | --help)
-      printf 'Penggunaan: fisio config [show|init|edit|path]\n' ;;
+      cat <<EOF
+${C_BOLD}fisio config${C_RESET} — lihat dan atur konfigurasi
+
+${C_BOLD}PENGGUNAAN${C_RESET}
+  fisio config                     Tampilkan nilai yang aktif
+  fisio config proyek              Tanya-jawab: di mana letak proyek kamu?
+  fisio config proyek <FOLDER>...  Langsung atur folder proyek, mis: fisio config proyek ~/kode
+  fisio config init                Buat file konfigurasi dari templat
+  fisio config path                Cetak lokasi file konfigurasi
+
+  ${C_BOLD}fisio config edit${C_RESET} sama dengan ${C_BOLD}fisio config proyek${C_RESET}.
+EOF
+      ;;
     *) fisio::die "Sub-perintah config tidak dikenal: $1" ;;
   esac
 }
@@ -217,7 +226,7 @@ EOF
 fisio::dispatch() {
   local cmd=$1; shift
   case "$cmd" in
-    sehat | health | h) fisio::cmd::sehat "$@" ;;
+    cek | check | sehat | health | h) fisio::cmd::cek "$@" ;;  # sehat: nama lama, tetap jalan
     bersih | clean | c) fisio::cmd::bersih "$@" ;;
     port | ports | p) fisio::cmd::port "$@" ;;
     proyek | project | pr) fisio::cmd::proyek "$@" ;;

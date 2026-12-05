@@ -1,23 +1,36 @@
 # 3. Konfigurasi
 
-Konfigurasi adalah skrip bash biasa di `~/.config/fisio/config.sh` (mengikuti `XDG_CONFIG_HOME`).
+## Atur letak folder proyek
+
+Tidak perlu menyunting file. Cukup sebutkan di mana proyek kamu berada:
 
 ```bash
-fisio config init   # buat dari templat (semua baris dikomentari)
-fisio config edit   # buka di $VISUAL / $EDITOR
+fisio config proyek                              # tanya-jawab, Tab untuk melengkapi folder
+fisio config proyek ~/kode /media/data/proyek    # atau langsung dari shell
+```
+
+fisio memeriksa setiap folder (yang tidak ada ditolak), menyimpannya, lalu langsung memindai dan menampilkan jumlah proyek yang ditemukan. `fisio config edit` sama dengan `fisio config proyek`.
+
+## File konfigurasi
+
+Pengaturan lain disimpan sebagai skrip bash biasa di `~/.config/fisio/config.sh` (mengikuti `XDG_CONFIG_HOME`).
+
+```bash
 fisio config        # tampilkan nilai yang aktif
+fisio config init   # buat dari templat (semua baris dikomentari)
+fisio config path   # cetak lokasi file
 ```
 
 Setiap variabel juga bisa diatur sebagai **variabel lingkungan** untuk satu kali jalan:
 
 ```bash
-FISIO_WARN_MEM=95 fisio sehat
+FISIO_WARN_MEM=95 fisio cek
 FISIO_PROJECT_DIRS="$HOME/kode:/media/data/proyek" fisio proyek --daftar   # pisahkan dengan ':'
 ```
 
 ## Referensi
 
-### sehat
+### cek
 
 | Variabel | Bawaan | Arti |
 |---|---|---|

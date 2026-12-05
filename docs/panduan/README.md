@@ -36,7 +36,7 @@ fisio/
 │   ├── config.sh             # nilai bawaan & pemuatan konfigurasi
 │   └── commands/
 │       ├── _main.sh          # dispatcher, menu, doctor, config, init
-│       ├── sehat.sh
+│       ├── cek.sh
 │       ├── bersih.sh
 │       ├── port.sh
 │       ├── proyek.sh

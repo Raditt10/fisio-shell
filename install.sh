@@ -113,5 +113,5 @@ case ":$PATH:" in
 esac
 
 printf '\n  %s✨ fisio %s terpasang!%s\n' "$B$G" "$("$DEST/bin/fisio" --version | awk '{print $2}')" "$N"
-printf '  %sBuka terminal baru, lalu coba:%s %sfisio%s  ·  %sfisio sehat%s  ·  %sfisio doctor%s\n\n' \
+printf '  %sBuka terminal baru, lalu coba:%s %sfisio%s  ·  %sfisio cek%s  ·  %sfisio doctor%s\n\n' \
   "$D" "$N" "$B" "$N" "$B" "$N" "$B" "$N"

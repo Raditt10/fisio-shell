@@ -16,7 +16,7 @@ Tanpa perintah, `fisio` membuka **menu interaktif**. Setelah satu perintah seles
 
 | Perintah | Alias |
 |---|---|
-| `sehat` | `health`, `h` |
+| `cek` | `check`, `sehat`, `health`, `h` |
 | `bersih` | `clean`, `c` |
 | `port` | `ports`, `p` |
 | `proyek` | `project`, `pr` |
@@ -25,9 +25,9 @@ Tanpa perintah, `fisio` membuka **menu interaktif**. Setelah satu perintah seles
 
 ---
 
-## `fisio sehat`
+## `fisio cek`
 
-Pemeriksaan kesehatan sistem dalam satu layar.
+Pemeriksaan kesehatan sistem dalam satu layar, plus daftar proses dan penghenti proses. Nama lama `sehat` masih berjalan.
 
 | Opsi | Arti |
 |---|---|
@@ -35,6 +35,11 @@ Pemeriksaan kesehatan sistem dalam satu layar.
 | `-r`, `--ringkas` | Satu baris ringkas |
 | `-j`, `--json` | Keluaran JSON |
 | `-n`, `--top N` | Jumlah aplikasi terberat (bawaan 5) |
+| `-p`, `--proses [NAMA]` | Semua proses (PID, pengguna, memori PSS, CPU, perintah); NAMA menyaring nama atau perintah |
+| `-k`, `--matikan <PID\|NAMA>...` | Hentikan proses berdasarkan PID atau nama persis; minta konfirmasi sekali |
+| `-f`, `--paksa` | Pakai SIGKILL langsung (bawaan: SIGTERM, lalu tawarkan SIGKILL) |
+
+Di terminal, setelah laporan muncul, ketik **nomor aplikasi** untuk melihat semua prosesnya (atau `p` untuk semua proses), lalu ketik PID atau `semua` untuk menghentikannya. PID 1 dan proses fisio sendiri selalu dilewati.
 
 **Yang diukur**
 
@@ -168,7 +173,7 @@ Tanpa integrasi shell, `fisio proyek` membuka **shell baru** di folder terpilih.
 | Perintah | Arti |
 |---|---|
 | `fisio doctor` | Periksa dependensi wajib/opsional, konfigurasi, dan integrasi shell |
-| `fisio config [show\|init\|edit\|path]` | Kelola konfigurasi |
+| `fisio config [show\|proyek [FOLDER...]\|init\|path]` | Atur letak folder proyek dan lihat konfigurasi |
 | `fisio init bash\|zsh` | Cetak fungsi `fp` + pelengkapan untuk di-`eval` |
 | `fisio version` | Versi |
 

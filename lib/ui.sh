@@ -23,7 +23,7 @@ fisio::ui::logo() {
   done
 }
 
-# Baris judul perintah:  ◆ fisio sehat · info · info
+# Baris judul perintah:  ◆ fisio cek · info · info
 fisio::ui::header() {
   local title=$1; shift
   local meta="" m

@@ -90,11 +90,11 @@ echo "Membuat pratinjau…"
 capture menu "$FISIO"
 render menu "fisio" "fisio"
 
-capture sehat "$FISIO" sehat
-render sehat "fisio sehat" "fisio sehat"
+capture cek "$FISIO" cek
+render cek "fisio cek" "fisio cek"
 
-capture sehat-ringkas "$FISIO" sehat --ringkas
-render sehat-ringkas "fisio sehat --ringkas" "fisio sehat --ringkas"
+capture cek-ringkas "$FISIO" cek --ringkas
+render cek-ringkas "fisio cek --ringkas" "fisio cek --ringkas"
 
 # bersih memindai HOME asli (mode uji, tidak menghapus apa pun)
 capture bersih env HOME="$REAL_HOME" XDG_CACHE_HOME="$REAL_HOME/.cache" "$FISIO" bersih --uji

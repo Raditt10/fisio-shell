@@ -3,7 +3,7 @@
 # Pasang: salin ke folder di $fpath  (atau lewat: eval "$(fisio init zsh)")
 local -a commands
 commands=(
-  'sehat:pantau kesehatan sistem'
+  'cek:periksa kesehatan sistem & proses'
   'bersih:bersihkan file sampah'
   'port:lihat & hentikan proses pada port'
   'proyek:cari & lompat ke folder proyek'
@@ -22,12 +22,16 @@ if (( CURRENT == 2 )); then
 fi
 
 case $words[2] in
-  sehat|health)
+  cek|check|sehat|health)
     _arguments \
       '(-w --pantau)'{-w,--pantau}'[perbarui terus]:detik:' \
       '(-r --ringkas)'{-r,--ringkas}'[satu baris ringkas]' \
       '(-j --json)'{-j,--json}'[keluaran JSON]' \
-      '(-n --top)'{-n,--top}'[jumlah aplikasi]:jumlah:' ;;
+      '(-n --top)'{-n,--top}'[jumlah aplikasi]:jumlah:' \
+      '(-p --proses)'{-p,--proses}'[semua proses]' \
+      '(-k --matikan)'{-k,--matikan}'[hentikan proses]' \
+      '(-f --paksa)'{-f,--paksa}'[pakai SIGKILL]' \
+      '*:PID atau nama:' ;;
   bersih|clean)
     local targets='(trash thumbnails devcache apt journal snap docker node_modules brew browser)'
     _arguments \
@@ -59,6 +63,8 @@ case $words[2] in
       '--lama[buang file lama]:hari:' \
       '--jadwal[rapikan otomatis]:aksi:(pasang hapus status)' \
       '(-v --detail)'{-v,--detail}'[tampilkan semua file]' ;;
-  config) _values 'aksi' show init edit path ;;
+  config)
+    if (( CURRENT == 3 )); then _values 'aksi' proyek show init path
+    elif [[ $words[3] == proyek ]]; then _directories; fi ;;
   init) _values 'shell' bash zsh ;;
 esac

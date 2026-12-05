@@ -94,18 +94,18 @@ test_ui_bar() {
 }
 
 # ---------------------------------------------------------------------------
-# sehat
+# cek
 # ---------------------------------------------------------------------------
 
-test_sehat_brief() {
+test_cek_brief() {
   local out
-  out=$("$FISIO" sehat --ringkas)
+  out=$("$FISIO" cek --ringkas)
   [[ "$out" =~ ^CPU\ [0-9]+%\ ·\ RAM\ [0-9]+% ]] || fail "format ringkas: '$out'"
 }
 
-test_sehat_json() {
+test_cek_json() {
   local out
-  out=$("$FISIO" sehat --json)
+  out=$("$FISIO" cek --json)
   contains "$out" '"memory"'
   contains "$out" '"top_apps"'
   if command -v python3 >/dev/null; then
@@ -114,12 +114,42 @@ test_sehat_json() {
   fi
 }
 
-test_sehat_full() {
+test_cek_full() {
   local out
-  out=$("$FISIO" sehat)
+  out=$("$FISIO" cek)
   contains "$out" "CPU"
   contains "$out" "RAM"
   contains "$out" "SARAN"
+  contains "$("$FISIO" sehat --ringkas)" "CPU" "alias lama sehat"
+}
+
+test_cek_battery_status() {
+  local ps="$TMP/ps"
+  mkdir -p "$ps/ADP1" "$ps/BAT0"
+  echo Mains >"$ps/ADP1/type"
+  _bat() { # online capacity status → label
+    echo "$1" >"$ps/ADP1/online"; echo "$2" >"$ps/BAT0/capacity"; echo "$3" >"$ps/BAT0/status"
+    S_BAT_PCT="" S_BAT_STATUS=""
+    FISIO_POWER_SUPPLY=$ps fisio::cek::_battery
+    printf '%s' "$S_BAT_STATUS"
+  }
+  eq "$(_bat 1 98 'Not charging')" "charger terpasang · penuh"
+  eq "$(_bat 1 80 'Not charging')" "charger terpasang · pengisian ditahan"
+  eq "$(_bat 0 80 'Not charging')" "tidak mengisi"
+  eq "$(_bat 1 50 Charging)" "charger terpasang · mengisi"
+  eq "$(_bat 0 50 Discharging)" "memakai baterai"
+  unset -f _bat
+}
+
+test_cek_proses_matikan() {
+  sleep 300 &
+  local pid=$! out
+  out=$(FISIO_SAMPLE_INTERVAL=0.1 fisio::cek::_procs sleep 1 | cut -f1)
+  contains "$out" "$pid" "proses sleep terdaftar"
+  not_ fisio::cek::matikan 0 1 2>/dev/null
+  FISIO_YES=1 fisio::cek::matikan 0 "$pid" >/dev/null 2>&1
+  wait "$pid" 2>/dev/null
+  [[ ! -d /proc/$pid ]] || { fail "proses tidak berhenti"; kill "$pid"; }
 }
 
 # ---------------------------------------------------------------------------
@@ -281,7 +311,7 @@ test_cli_basics() {
   "$FISIO" tidakada >/dev/null 2>&1 || rc=$?
   eq "$rc" 2 "kode keluar perintah tak dikenal"
   local c
-  for c in sehat bersih port proyek rapikan; do
+  for c in cek bersih port proyek rapikan; do
     contains "$("$FISIO" "$c" --help)" "PENGGUNAAN" "bantuan $c"
   done
 }
@@ -298,8 +328,33 @@ test_cli_config_init() {
   bash -n "$XDG_CONFIG_HOME/fisio/config.sh" || fail "templat config tidak valid"
 }
 
+test_config_project_dirs() {
+  local cfg="$TMP/cfg-proyek.sh" a="$HOME/kode saya" b="$TMP/data proyek"
+  mkdir -p "$a" "$b"
+  printf 'FISIO_WARN_MEM=70\nFISIO_PROJECT_DIRS=(\n  "/lama"\n)\n' >"$cfg"
+  # shellcheck disable=SC2088  # uji "~" harfiah
+  FISIO_CONFIG_FILE=$cfg fisio::config::set_project_dirs "~/kode saya" "$b/" "$b" 2>/dev/null || fail "gagal menyimpan"
+  contains "$(cat "$cfg")" 'FISIO_WARN_MEM=70' "pengaturan lain tetap"
+  [[ "$(cat "$cfg")" != *'/lama'* ]] || fail "nilai lama banyak baris tidak terhapus"
+  eq "$(bash -c "source '$cfg'; printf '%s|' \"\${FISIO_PROJECT_DIRS[@]}\"")" "$a|$b|" "folder tersimpan"
+  local before
+  before=$(cat "$cfg")
+  not_ env FISIO_CONFIG_FILE="$cfg" bash -c "source '$ROOT/lib/core.sh'; source '$ROOT/lib/config.sh'; fisio::init_colors; fisio::config::set_project_dirs /tidak/ada" 2>/dev/null
+  eq "$(cat "$cfg")" "$before" "folder tak ada: file tidak diubah"
+}
+
+test_config_resolve_dir() {
+  local r="$TMP/media"
+  mkdir -p "$r/radit/Data/projects"
+  eq "$(fisio::config::_resolve_dir "$r/Data/projects")" "$r/radit/Data/projects" "folder terlewat"
+  eq "$(fisio::config::_resolve_dir "${r#/}/radit/Data/projects")" "$r/radit/Data/projects" "lupa / di awal"
+  mkdir -p "$r/lain/Data"
+  not_ fisio::config::_resolve_dir "$r/Data" # dua kemungkinan: jangan menebak
+  not_ fisio::config::_resolve_dir "$r/tidak/ada"
+}
+
 test_cli_menu_non_tty() {
-  contains "$("$FISIO" </dev/null)" "sehat"
+  contains "$("$FISIO" </dev/null)" "cek"
 }
 
 # ---------------------------------------------------------------------------

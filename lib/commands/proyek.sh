@@ -183,7 +183,7 @@ fisio::proyek::open_editor() {
   if [[ -z "$ed" ]]; then
     for ed in code codium cursor zed subl nvim vim nano; do fisio::has "$ed" && break; done
   fi
-  fisio::has "${ed%% *}" || fisio::die "Editor tidak ditemukan. Atur FISIO_EDITOR di 'fisio config edit'."
+  fisio::has "${ed%% *}" || fisio::die "Editor tidak ditemukan. Tambahkan FISIO_EDITOR=code ke ${FISIO_CONFIG_FILE/#$HOME/\~}"
   fisio::ok "Membuka ${p/#$HOME/\~} di ${ed%% *}"
   case "${ed%% *}" in
     vim | nvim | vi | nano | micro | hx | helix | emacs)
@@ -202,7 +202,7 @@ fisio::proyek::table() {
   fisio::ui::header "proyek" "$count proyek ditemukan"
   for line in "${rows[@]}"; do printf '  %s\n' "${line%%$'\t'*}"; done
   echo
-  (( count )) || fisio::hint "Tidak ada proyek. Atur folder pindaian: fisio config edit (FISIO_PROJECT_DIRS)"
+  (( count )) || fisio::hint "Tidak ada proyek. Atur letak folder proyek: fisio config proyek"
   fisio::hint "Folder yang dipindai: ${FISIO_PROJECT_DIRS[*]/#$HOME/\~}"
   echo
 }
@@ -230,7 +230,7 @@ fisio::cmd::proyek() {
     if [[ -n "$query" ]]; then fisio::error "Tidak ada proyek yang cocok dengan '$query'."
     else fisio::error "Tidak ada proyek ditemukan di: ${FISIO_PROJECT_DIRS[*]/#$HOME/\~}"
     fi
-    fisio::hint "Atur folder pindaian dengan: fisio config edit  (FISIO_PROJECT_DIRS)"
+    fisio::hint "Atur letak folder proyek: fisio config proyek"
     return 1
   fi
 
