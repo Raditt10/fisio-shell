@@ -4,223 +4,379 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>fisio — Rawat sistem Linux kamu dari terminal</title>
-  <meta name="description" content="Satu perintah untuk merawat laptop Linux: pantau kesehatan, bersihkan sampah, kelola port, lompat ke proyek, dan rapikan Downloads.">
+  <meta name="description" content="Satu perintah untuk merawat laptop Linux: pantau kesehatan dan proses, bersihkan sampah, kelola port, lompat ke proyek, dan rapikan Downloads.">
+  <meta name="theme-color" content="#05080f">
   <meta property="og:title" content="fisio — Rawat sistem Linux kamu dari terminal">
-  <meta property="og:description" content="Pantau, bersihkan, kelola port, lompat ke proyek, rapikan Downloads — dari satu perintah.">
+  <meta property="og:description" content="Pantau, bersihkan, kelola port, lompat ke proyek, rapikan Downloads, dari satu perintah.">
   <meta property="og:image" content="assets/banner.png">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital,wght@0,300;0,400;1,300&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #070c16; --bg2: #0d1524; --card: #0f182a; --line: #1e293b;
-      --text: #e2e8f0; --muted: #94a3b8; --teal: #2dd4bf; --green: #4ade80;
+      --bg: #05080f; --bg-2: #0a101c; --card: #0c1320; --line: rgba(255, 255, 255, .08); --line-2: rgba(255, 255, 255, .14);
+      --text: #f1f5f9; --muted: #94a3b8; --dim: #64748b; --teal: #2dd4bf; --green: #4ade80;
+      --grad: linear-gradient(100deg, var(--teal), var(--green));
+      --sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --serif: "IBM Plex Serif", Georgia, "Times New Roman", serif;
       --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --nav-h: 56px;
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0; background: radial-gradient(1200px 600px at 20% -10%, #12324a55, transparent 60%), var(--bg);
-      color: var(--text); font: 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased;
-    }
-    a { color: var(--teal); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-    nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
-    nav .brand { display: flex; gap: 10px; align-items: center; font: 700 20px var(--mono); color: var(--text); }
-    nav .brand img { width: 32px; height: 32px; }
-    nav .links { display: flex; gap: 22px; font-size: 15px; }
-    nav .links a { color: var(--muted); }
-    nav .links a:hover { color: var(--text); text-decoration: none; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 40px); }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 400 17px/1.6 var(--sans);
+      -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+    a { color: inherit; text-decoration: none; }
+    code { font: 500 .88em var(--mono); color: var(--text); background: rgba(255, 255, 255, .06); padding: .12em .4em; border-radius: 6px; }
+    img { display: block; max-width: 100%; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+    .narrow { max-width: 760px; margin: 0 auto; text-align: center; }
+    .grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
-    .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; padding: 56px 0 72px; }
-    .eyebrow { display: inline-block; font: 600 13px var(--mono); color: var(--teal); border: 1px solid #2dd4bf55;
-      background: #2dd4bf14; padding: 4px 12px; border-radius: 99px; margin-bottom: 18px; }
-    h1 { font: 800 clamp(40px, 6vw, 64px)/1.05 var(--sans); letter-spacing: -0.03em; margin: 0 0 18px; }
-    h1 .grad { background: linear-gradient(90deg, var(--teal), var(--green)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .lead { color: var(--muted); font-size: 19px; margin: 0 0 28px; max-width: 520px; }
-    .install { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line);
-      border-radius: 12px; padding: 12px 12px 12px 16px; font: 14px var(--mono); max-width: 560px; }
-    .install code { flex: 1; overflow-x: auto; white-space: nowrap; color: var(--text); }
+    /* ── Navbar ─────────────────────────────────────────────── */
+    /* Navbar mengambang: kapsul membulat yang melayang di atas konten. */
+    .nav { position: fixed; top: 14px; left: 0; right: 0; z-index: 50; padding: 0 16px; pointer-events: none; }
+    .nav .wrap { pointer-events: auto; max-width: 1040px; height: var(--nav-h); padding: 0 10px 0 18px;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+      background: rgba(12, 19, 32, .58); border: 1px solid var(--line); border-radius: 999px;
+      backdrop-filter: saturate(180%) blur(22px); -webkit-backdrop-filter: saturate(180%) blur(22px);
+      box-shadow: 0 10px 40px -12px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .04);
+      transition: background .3s, border-color .3s, box-shadow .3s; }
+    .nav.scrolled .wrap { background: rgba(12, 19, 32, .78); border-color: var(--line-2);
+      box-shadow: 0 16px 50px -14px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .05); }
+    .brand { display: inline-flex; align-items: center; gap: 10px; justify-self: start; }
+    .brand img { width: 28px; height: 28px; }
+    .brand span { font: 300 23px/1 var(--serif); letter-spacing: .01em; }
+    .links { display: flex; gap: 34px; font-size: 13.5px; font-weight: 500; }
+    .links a { color: var(--muted); transition: color .2s; }
+    .links a:hover { color: var(--text); }
+    .actions { justify-self: end; display: flex; align-items: center; gap: 18px; }
+    .gh { display: inline-flex; color: var(--muted); transition: color .2s; }
+    .gh:hover { color: var(--text); }
+    .gh svg { width: 20px; height: 20px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; font: 600 13px/1 var(--sans); color: #03201b;
+      background: var(--teal); padding: 11px 18px; border-radius: 999px; transition: background .2s; }
+    .pill:hover { background: #5eead4; }
+
+    /* ── Hero ───────────────────────────────────────────────── */
+    .hero { padding: 172px 0 40px; text-align: center; position: relative; overflow: hidden; }
+    .hero::before { content: ""; position: absolute; inset: -20% -10% auto; height: 620px; pointer-events: none;
+      background: radial-gradient(closest-side, rgba(45, 212, 191, .13), transparent 70%); }
+    .kicker { position: relative; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--muted);
+      padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; margin-bottom: 30px; transition: border-color .2s, color .2s; }
+    .kicker b { font-weight: 600; color: var(--teal); }
+    .kicker:hover { border-color: var(--line-2); color: var(--text); }
+    .hero h1 { position: relative; margin: 0 auto 26px; max-width: 980px; font: 300 clamp(46px, 8vw, 96px)/1.02 var(--serif); letter-spacing: -0.025em; }
+    .hero .lead { position: relative; margin: 0 auto 40px; max-width: 640px; font-size: clamp(18px, 2.1vw, 21px); line-height: 1.55; color: var(--muted); }
+    .install { position: relative; display: flex; align-items: center; gap: 12px; max-width: 640px; margin: 0 auto;
+      padding: 8px 8px 8px 20px; background: var(--card); border: 1px solid var(--line-2); border-radius: 14px; text-align: left; }
+    .install code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; scrollbar-width: none;
+      font: 400 14px/2.4 var(--mono); background: none; padding: 0; color: var(--text); }
+    .install code::-webkit-scrollbar { display: none; }
     .install code::before { content: "$ "; color: var(--teal); }
-    button.copy { font: 600 13px var(--sans); color: #04221d; background: var(--teal); border: 0; border-radius: 8px;
-      padding: 8px 14px; cursor: pointer; }
-    button.copy:hover { background: #5eead4; }
-    .cta { display: flex; gap: 14px; margin-top: 20px; flex-wrap: wrap; }
-    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 15px; }
-    .btn.primary { background: linear-gradient(90deg, var(--teal), var(--green)); color: #04221d; }
-    .btn.ghost { border: 1px solid var(--line); color: var(--text); }
-    .btn:hover { text-decoration: none; filter: brightness(1.08); }
-    .hero img.shot { width: 100%; border-radius: 14px; }
+    .copy { flex: none; font: 600 13px/1 var(--sans); color: var(--text); background: rgba(255, 255, 255, .08);
+      border: 1px solid var(--line); padding: 10px 16px; border-radius: 10px; cursor: pointer; transition: background .2s; }
+    .copy:hover { background: rgba(255, 255, 255, .14); }
+    .cta { position: relative; display: flex; justify-content: center; align-items: center; gap: 28px; margin-top: 30px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; padding: 13px 26px; border-radius: 999px;
+      background: var(--grad); color: #03201b; transition: filter .2s; }
+    .btn:hover { filter: brightness(1.08); }
+    .more { font-weight: 500; font-size: 16px; color: var(--teal); }
+    .more::after { content: " ›"; }
+    .more:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .shot { position: relative; margin: 76px auto 0; max-width: 940px; }
+    .shot img { width: 100%; border-radius: 18px; box-shadow: 0 40px 120px -30px rgba(0, 0, 0, .9), 0 0 0 1px var(--line); }
 
-    section { padding: 64px 0; border-top: 1px solid #ffffff0d; }
-    h2 { font: 750 32px/1.2 var(--sans); letter-spacing: -0.02em; margin: 0 0 10px; }
-    .sub { color: var(--muted); margin: 0 0 36px; }
+    /* ── Section ────────────────────────────────────────────── */
+    section { padding: 128px 0; }
+    .eyebrow { display: block; font: 600 13px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--teal); margin-bottom: 18px; }
+    h2 { margin: 0 0 18px; font: 300 clamp(36px, 5vw, 56px)/1.08 var(--serif); letter-spacing: -0.02em; }
+    .sub { margin: 0 auto; color: var(--muted); font-size: 19px; max-width: 600px; }
 
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .card { background: linear-gradient(180deg, var(--card), var(--bg2)); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
-    .card .ic { font-size: 26px; }
-    .card h3 { font: 700 17px var(--mono); margin: 10px 0 6px; color: var(--teal); }
-    .card p { margin: 0; color: var(--muted); font-size: 15px; }
+    .tools { margin-top: 72px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line);
+      border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
+    .tool { background: var(--bg); padding: 36px 32px 40px; transition: background .3s; }
+    .tool:hover { background: var(--bg-2); }
+    .tool .cmd { font: 500 13px var(--mono); color: var(--teal); }
+    .tool h3 { margin: 14px 0 10px; font: 400 25px/1.2 var(--serif); letter-spacing: -0.01em; }
+    .tool p { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.6; }
 
-    .feature { display: grid; grid-template-columns: 1fr 1.35fr; gap: 40px; align-items: center; margin: 0 0 72px; }
-    .feature:nth-child(even) { grid-template-columns: 1.35fr 1fr; }
+    /* ── Fitur detail ───────────────────────────────────────── */
+    .features { display: grid; gap: 136px; margin-top: 96px; }
+    .feature { display: grid; grid-template-columns: 1fr 1.3fr; gap: 64px; align-items: center; }
+    .feature:nth-child(even) { grid-template-columns: 1.3fr 1fr; }
     .feature:nth-child(even) .txt { order: 2; }
-    .feature img { width: 100%; border-radius: 12px; }
-    .feature h3 { font: 750 24px var(--sans); margin: 0 0 10px; }
-    .feature h3 code { font: 700 22px var(--mono); color: var(--teal); }
-    .feature p { color: var(--muted); }
-    .feature ul { padding-left: 18px; color: var(--muted); margin: 0; }
-    pre { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto;
-      font: 13.5px/1.7 var(--mono); color: var(--text); }
-    pre .c { color: #64748b; }
+    .feature h3 { margin: 0 0 16px; font: 300 clamp(30px, 3.4vw, 40px)/1.12 var(--serif); letter-spacing: -0.02em; }
+    .feature p { margin: 0 0 24px; color: var(--muted); }
+    .feature img { width: 100%; border-radius: 16px; box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .85), 0 0 0 1px var(--line); }
+    pre { margin: 0; padding: 18px 20px; overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      font: 400 13.5px/1.8 var(--mono); color: var(--text); }
+    pre .c { color: var(--dim); }
 
-    .safe { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-    .safe div { display: flex; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
-    .safe b { display: block; margin-bottom: 2px; }
-    .safe span { color: var(--muted); font-size: 15px; }
-    .safe i { font-style: normal; color: var(--green); font-size: 20px; }
+    /* ── Keamanan ───────────────────────────────────────────── */
+    .safe { margin-top: 72px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; text-align: left; }
+    .safe div { padding: 30px 26px; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(180deg, var(--bg-2), var(--bg)); }
+    .safe .ok { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+      background: rgba(45, 212, 191, .12); color: var(--teal); margin-bottom: 20px; }
+    .safe .ok svg { width: 17px; height: 17px; }
+    .safe h3 { margin: 0 0 8px; font: 600 17px/1.35 var(--sans); }
+    .safe p { margin: 0; color: var(--muted); font-size: 15px; }
 
-    footer { padding: 40px 0 56px; color: #64748b; font-size: 14px; border-top: 1px solid #ffffff0d;
-      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    /* ── Ajakan akhir ───────────────────────────────────────── */
+    .final { text-align: center; border-top: 1px solid var(--line); }
+    .final .install { margin-top: 40px; }
 
-    @media (max-width: 860px) {
-      .hero, .feature, .feature:nth-child(even) { grid-template-columns: 1fr; }
-      .feature:nth-child(even) .txt { order: 0; }
-      .grid { grid-template-columns: 1fr 1fr; }
-      .safe { grid-template-columns: 1fr; }
-      nav .links { display: none; }
+    /* ── Footer ─────────────────────────────────────────────── */
+    footer { border-top: 1px solid var(--line); background: var(--bg-2); font-size: 14px; color: var(--muted); }
+    .foot { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 40px; padding: 64px 0 48px; }
+    .foot .about p { margin: 16px 0 0; max-width: 300px; line-height: 1.6; }
+    .foot h4 { margin: 4px 0 16px; font: 600 12px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--text); }
+    .foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 11px; }
+    .foot a { transition: color .2s; }
+    .foot a:hover { color: var(--text); }
+    .legal { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 22px 0 30px;
+      border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; }
+
+    /* ── Animasi halus saat muncul ──────────────────────────── */
+    /* Hanya disembunyikan bila JavaScript jalan, agar konten tetap terlihat tanpa JS. */
+    .js .reveal { opacity: 0; transform: translateY(24px); transition: opacity .9s cubic-bezier(.2, .7, .2, 1), transform .9s cubic-bezier(.2, .7, .2, 1); }
+    .js .reveal.in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .js .reveal { opacity: 1; transform: none; transition: none; }
     }
-    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+
+    @media (max-width: 960px) {
+      .links { display: none; }
+      .nav .wrap { grid-template-columns: 1fr auto; padding-left: 16px; }
+      .tools { grid-template-columns: 1fr 1fr; }
+      .safe { grid-template-columns: 1fr 1fr; }
+      .feature, .feature:nth-child(even) { grid-template-columns: 1fr; gap: 36px; }
+      .feature:nth-child(even) .txt { order: 0; }
+      .foot { grid-template-columns: 1fr 1fr; }
+      .foot .about { grid-column: 1 / -1; }
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 0 20px; }
+      .hero { padding-top: 128px; }
+      .nav { top: 10px; padding: 0 12px; }
+      section { padding: 88px 0; }
+      .tools, .safe { grid-template-columns: 1fr; }
+      .features { gap: 96px; }
+      .gh { display: none; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <nav>
-      <a class="brand" href="#"><img src="assets/logo.svg" alt="">fisio</a>
+  <nav class="nav" id="nav">
+    <div class="wrap">
+      <a class="brand" href="#" aria-label="fisio, ke atas"><img src="assets/logo.svg" alt=""><span>fisio</span></a>
       <div class="links">
         <a href="#fitur">Fitur</a>
+        <a href="#perintah">Perintah</a>
         <a href="#aman">Keamanan</a>
-        <a href="https://github.com/Raditt10/fisio/tree/main/docs/panduan">Dokumentasi</a>
-        <a href="https://github.com/Raditt10/fisio">GitHub</a>
+        <a href="https://github.com/Raditt10/fisio-shell/tree/main/docs/panduan">Dokumentasi</a>
       </div>
-    </nav>
+      <div class="actions">
+        <a class="gh" href="https://github.com/Raditt10/fisio-shell" aria-label="fisio di GitHub">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        </a>
+        <a class="pill" href="#pasang">Pasang</a>
+      </div>
+    </div>
+  </nav>
 
-    <header class="hero">
-      <div>
-        <span class="eyebrow">v1.1.0 · bash · tanpa dependensi</span>
-        <h1>Rawat <span class="grad">sistem Linux</span> kamu dari terminal.</h1>
-        <p class="lead">Pantau kesehatan, bersihkan sampah, kelola port, lompat ke proyek, dan rapikan Downloads, semuanya dari satu perintah yang aman dan ramah.</p>
-        <div class="install">
-          <code id="cmd">curl -fsSL https://raw.githubusercontent.com/Raditt10/fisio/main/install.sh | bash</code>
-          <button class="copy" data-copy="cmd">Salin</button>
-        </div>
-        <div class="cta">
-          <a class="btn primary" href="https://github.com/Raditt10/fisio">★ Lihat di GitHub</a>
-          <a class="btn ghost" href="https://github.com/Raditt10/fisio/tree/main/docs/panduan">Baca panduan →</a>
-        </div>
+  <header class="hero">
+    <div class="wrap">
+      <a class="kicker" href="https://github.com/Raditt10/fisio-shell/blob/main/CHANGELOG.md"><b>Baru di 1.1.0</b> Lihat &amp; hentikan proses dari <code>fisio cek</code> ›</a>
+      <h1>Rawat sistem Linux<br><span class="grad">kamu dari terminal.</span></h1>
+      <p class="lead">Pantau kesehatan dan proses, bersihkan sampah, kelola port, lompat ke proyek, dan rapikan Downloads. Satu perintah yang aman, cepat, dan tanpa dependensi.</p>
+      <div class="install" id="pasang">
+        <code id="cmd">curl -fsSL https://raw.githubusercontent.com/Raditt10/fisio-shell/main/install.sh | bash</code>
+        <button class="copy" type="button" data-copy="cmd">Salin</button>
       </div>
-      <img class="shot" src="assets/preview/menu.png" alt="Menu interaktif fisio">
-    </header>
-  </div>
+      <div class="cta">
+        <a class="btn" href="https://github.com/Raditt10/fisio-shell">Lihat di GitHub</a>
+        <a class="more" href="https://github.com/Raditt10/fisio-shell/tree/main/docs/panduan">Baca panduan</a>
+      </div>
+      <div class="shot reveal"><img src="assets/preview/menu.png" alt="Menu interaktif fisio di terminal"></div>
+    </div>
+  </header>
 
   <section id="fitur">
     <div class="wrap">
-      <h2>Lima perkakas, satu perintah</h2>
-      <p class="sub">Semua yang biasa kamu ketik berulang-ulang di terminal, dibuat rapi.</p>
-      <div class="grid">
-        <div class="card"><div class="ic">🩺</div><h3>fisio cek</h3><p>CPU, RAM, zram, suhu, disk, baterai, aplikasi paling boros, dan saran yang bisa langsung dilakukan.</p></div>
-        <div class="card"><div class="ic">🧹</div><h3>fisio bersih</h3><p>Kosongkan gigabyte dari cache, log, snap lama, Docker, dan node_modules yang terlupa.</p></div>
-        <div class="card"><div class="ic">🔌</div><h3>fisio port</h3><p>"Port 3000 dipakai siapa?" Lihat prosesnya, lalu hentikan dengan sopan.</p></div>
-        <div class="card"><div class="ic">🚀</div><h3>fisio proyek</h3><p>Temukan semua repo, pilih dengan pencarian fuzzy, lalu <code>fp</code> langsung masuk.</p></div>
-        <div class="card"><div class="ic">🗂️</div><h3>fisio rapikan</h3><p>Downloads tertata per jenis file. Bisa di-undo, bisa dijadwalkan harian.</p></div>
-        <div class="card"><div class="ic">⚙️</div><h3>siap diskrip</h3><p><code>--json</code>, <code>--ringkas</code> untuk status bar, pelengkapan zsh/bash, dan man page.</p></div>
+      <div class="narrow reveal">
+        <span class="eyebrow">Fitur</span>
+        <h2>Lima perkakas.<br>Satu perintah.</h2>
+        <p class="sub">Semua yang biasa kamu ketik berulang-ulang di terminal, dirangkum jadi satu alat yang rapi.</p>
+      </div>
+      <div class="tools reveal">
+        <div class="tool"><span class="cmd">fisio cek</span><h3>Kesehatan &amp; proses</h3><p>CPU, RAM, suhu, disk, baterai, dan aplikasi terberat. Buka prosesnya lalu hentikan langsung.</p></div>
+        <div class="tool"><span class="cmd">fisio bersih</span><h3>Ruang disk kembali</h3><p>Kosongkan cache, log, snap lama, Docker, dan <code>node_modules</code> yang terlupa. Selalu pratinjau dulu.</p></div>
+        <div class="tool"><span class="cmd">fisio port</span><h3>Port tanpa drama</h3><p>"Port 3000 dipakai siapa?" Lihat prosesnya, lalu hentikan dengan sopan.</p></div>
+        <div class="tool"><span class="cmd">fisio proyek</span><h3>Lompat ke proyek</h3><p>Temukan semua repo, pilih dengan ↑/↓ atau pencarian fuzzy, lalu <code>fp</code> langsung masuk.</p></div>
+        <div class="tool"><span class="cmd">fisio rapikan</span><h3>Downloads yang tenang</h3><p>File tertata per jenis. Bisa dibatalkan, bisa dijadwalkan setiap hari.</p></div>
+        <div class="tool"><span class="cmd">--json · --ringkas</span><h3>Siap diskrip</h3><p>Keluaran JSON, satu baris untuk status bar, pelengkapan zsh/bash, dan man page.</p></div>
       </div>
     </div>
   </section>
 
-  <section>
+  <section id="perintah">
     <div class="wrap">
-      <div class="feature">
-        <div class="txt">
-          <h3><code>cek</code>: diagnosis dalam 1 detik</h3>
-          <p>Membaca <code>/proc</code> langsung. Memori dihitung dengan PSS, jadi browser multi-proses tidak terlihat membengkak.</p>
-          <pre><span class="c"># mode pantau, status bar, atau JSON</span>
-fisio cek --pantau 1
-fisio cek --ringkas
-fisio cek --json | jq .memory</pre>
-        </div>
-        <img src="assets/preview/cek.png" alt="fisio cek" loading="lazy">
+      <div class="narrow reveal">
+        <span class="eyebrow">Perintah</span>
+        <h2>Dirancang untuk<br>dipakai setiap hari.</h2>
       </div>
-      <div class="feature">
-        <div class="txt">
-          <h3><code>bersih</code>: lihat dulu, baru hapus</h3>
-          <p>Sepuluh target pembersihan dengan ukuran yang jelas. Pilih nomornya, dan fisio melaporkan ruang yang benar-benar kembali.</p>
-          <pre>fisio bersih --uji --detail
+      <div class="features">
+        <div class="feature reveal">
+          <div class="txt">
+            <span class="eyebrow">fisio cek</span>
+            <h3>Diagnosis dalam satu detik.</h3>
+            <p>Membaca <code>/proc</code> langsung. Memori dihitung dengan PSS, jadi browser multi-proses tidak terlihat membengkak. Pilih aplikasi untuk melihat semua prosesnya, lalu hentikan dari sana.</p>
+            <pre>fisio cek --pantau 1
+fisio cek --proses brave
+fisio cek --matikan brave</pre>
+          </div>
+          <img src="assets/preview/cek.png" alt="Laporan fisio cek" loading="lazy">
+        </div>
+        <div class="feature reveal">
+          <div class="txt">
+            <span class="eyebrow">fisio bersih</span>
+            <h3>Lihat dulu, baru hapus.</h3>
+            <p>Sepuluh target pembersihan dengan ukuran yang jelas. Pilih yang mau dibersihkan, dan fisio melaporkan ruang yang benar-benar kembali.</p>
+            <pre>fisio bersih --uji --detail
 fisio bersih --hanya trash,docker -y</pre>
+          </div>
+          <img src="assets/preview/bersih.png" alt="Pratinjau fisio bersih" loading="lazy">
         </div>
-        <img src="assets/preview/bersih.png" alt="fisio bersih" loading="lazy">
-      </div>
-      <div class="feature">
-        <div class="txt">
-          <h3><code>port</code>: akhiri EADDRINUSE</h3>
-          <p>Lihat proses, folder kerja, umur, dan apakah layanan terbuka ke jaringan. Penghentian memakai SIGTERM dulu, baru SIGKILL bila perlu.</p>
-          <pre>fisio port 3000 --matikan
+        <div class="feature reveal">
+          <div class="txt">
+            <span class="eyebrow">fisio port</span>
+            <h3>Akhiri EADDRINUSE.</h3>
+            <p>Lihat proses, folder kerja, umur, dan apakah layanan terbuka ke jaringan. Penghentian memakai SIGTERM dulu, baru SIGKILL bila perlu.</p>
+            <pre>fisio port 3000 --matikan
 npm run dev -- --port $(fisio port --bebas)</pre>
+          </div>
+          <img src="assets/preview/port-detail.png" alt="Detail fisio port 3000" loading="lazy">
         </div>
-        <img src="assets/preview/port-detail.png" alt="fisio port 3000" loading="lazy">
-      </div>
-      <div class="feature">
-        <div class="txt">
-          <h3><code>proyek</code>: lompat dalam 2 ketukan</h3>
-          <p>Mengenali git, Node, Go, Rust, Python, PHP, Flutter, dan lainnya. Proyek favorit ★ selalu di atas.</p>
-          <pre>eval "$(fisio init zsh)"   <span class="c"># sekali saja</span>
+        <div class="feature reveal">
+          <div class="txt">
+            <span class="eyebrow">fisio proyek</span>
+            <h3>Lompat dalam dua ketukan.</h3>
+            <p>Mengenali git, Node, Go, Rust, Python, PHP, Flutter, dan lainnya. Sebutkan letak proyekmu sekali saja; proyek yang terakhir dibuka selalu di atas.</p>
+            <pre>fisio config proyek ~/kode   <span class="c"># sekali saja</span>
 fp toko</pre>
+          </div>
+          <img src="assets/preview/proyek.png" alt="Pemilih fisio proyek" loading="lazy">
         </div>
-        <img src="assets/preview/proyek.png" alt="fisio proyek" loading="lazy">
-      </div>
-      <div class="feature">
-        <div class="txt">
-          <h3><code>rapikan</code>: Downloads yang tenang</h3>
-          <p>Sembilan kategori, nama bentrok ditangani otomatis, dan unduhan yang belum selesai tidak disentuh.</p>
-          <pre>fisio rapikan
+        <div class="feature reveal">
+          <div class="txt">
+            <span class="eyebrow">fisio rapikan</span>
+            <h3>Downloads yang tenang.</h3>
+            <p>Sembilan kategori, nama yang bentrok ditangani otomatis, dan unduhan yang belum selesai tidak disentuh.</p>
+            <pre>fisio rapikan
 fisio rapikan --batal
 fisio rapikan --jadwal pasang</pre>
+          </div>
+          <img src="assets/preview/rapikan.png" alt="Rencana fisio rapikan" loading="lazy">
         </div>
-        <img src="assets/preview/rapikan.png" alt="fisio rapikan" loading="lazy">
       </div>
     </div>
   </section>
 
   <section id="aman">
     <div class="wrap">
-      <h2>Aman secara bawaan</h2>
-      <p class="sub">fisio dirancang agar tidak pernah mengejutkan.</p>
-      <div class="safe">
-        <div><i>✔</i><p><b>Pratinjau &amp; konfirmasi</b><span>Setiap aksi yang mengubah file menampilkan rencana lebih dulu dan punya mode <code>--uji</code>.</span></p></div>
-        <div><i>✔</i><p><b>Penjaga path</b><span>Menolak menghapus <code>/</code>, <code>$HOME</code>, dan folder sistem.</span></p></div>
-        <div><i>✔</i><p><b>Bisa dipulihkan</b><span>File lama ke Tong Sampah, perapian bisa dibatalkan.</span></p></div>
-        <div><i>✔</i><p><b>Tanpa jaringan</b><span>Tidak ada telemetri dan tidak ada daemon. Semua berjalan lokal.</span></p></div>
+      <div class="narrow reveal">
+        <span class="eyebrow">Keamanan</span>
+        <h2>Aman secara bawaan.</h2>
+        <p class="sub">fisio dirancang agar tidak pernah mengejutkan.</p>
+      </div>
+      <div class="safe reveal">
+        <div><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h3>Pratinjau &amp; konfirmasi</h3><p>Setiap aksi yang mengubah file menampilkan rencana lebih dulu dan punya mode <code>--uji</code>.</p></div>
+        <div><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h3>Penjaga path</h3><p>Menolak menghapus <code>/</code>, <code>$HOME</code>, dan folder sistem.</p></div>
+        <div><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h3>Bisa dipulihkan</h3><p>File lama ke Tong Sampah, dan perapian bisa dibatalkan.</p></div>
+        <div><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h3>Tanpa jaringan</h3><p>Tidak ada telemetri dan tidak ada daemon. Semua berjalan lokal.</p></div>
       </div>
     </div>
   </section>
 
-  <div class="wrap">
-    <footer>
-      <span>© 2026 Raditt10</span>
-      <span><a href="https://github.com/Raditt10/fisio">GitHub</a> · <a href="https://github.com/Raditt10/fisio/tree/main/docs/panduan">Panduan</a> · <a href="https://github.com/Raditt10/fisio/blob/main/CHANGELOG.md">Changelog</a></span>
-    </footer>
-  </div>
+  <section class="final">
+    <div class="wrap narrow reveal">
+      <h2>Siap merawat<br><span class="grad">laptopmu?</span></h2>
+      <p class="sub">Terpasang di <code>~/.local</code> tanpa sudo, dalam hitungan detik.</p>
+      <div class="install">
+        <code id="cmd2">curl -fsSL https://raw.githubusercontent.com/Raditt10/fisio-shell/main/install.sh | bash</code>
+        <button class="copy" type="button" data-copy="cmd2">Salin</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot">
+        <div class="about">
+          <a class="brand" href="#"><img src="assets/logo.svg" alt=""><span>fisio</span></a>
+          <p>Rawat sistem Linux kamu dari terminal. Ditulis dengan Bash, tanpa dependensi.</p>
+        </div>
+        <div>
+          <h4>Produk</h4>
+          <ul>
+            <li><a href="#fitur">Fitur</a></li>
+            <li><a href="#aman">Keamanan</a></li>
+            <li><a href="https://github.com/Raditt10/fisio-shell/blob/main/CHANGELOG.md">Changelog</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Dokumentasi</h4>
+          <ul>
+            <li><a href="https://github.com/Raditt10/fisio-shell/tree/main/docs/panduan">Panduan</a></li>
+            <li><a href="https://github.com/Raditt10/fisio-shell/blob/main/docs/panduan/perintah.md">Referensi perintah</a></li>
+            <li><a href="https://github.com/Raditt10/fisio-shell/blob/main/docs/panduan/konfigurasi.md">Konfigurasi</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Proyek</h4>
+          <ul>
+            <li><a href="https://github.com/Raditt10/fisio-shell">GitHub</a></li>
+            <li><a href="https://github.com/Raditt10/fisio-shell/releases">Rilis</a></li>
+            <li><a href="https://github.com/Raditt10/fisio-shell/issues">Laporkan masalah</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="legal">
+        <span>© 2026 Raditt10</span>
+        <span>fisio v1.1.0 · Dibuat untuk Linux</span>
+      </div>
+    </div>
+  </footer>
 
   <script>
-    document.querySelectorAll('button.copy').forEach(function (b) {
+    // Salin perintah pasang
+    document.querySelectorAll('.copy').forEach(function (b) {
       b.addEventListener('click', function () {
         var t = document.getElementById(b.dataset.copy).textContent;
         navigator.clipboard.writeText(t).then(function () {
-          b.textContent = 'Tersalin ✓';
+          b.textContent = 'Tersalin';
           setTimeout(function () { b.textContent = 'Salin'; }, 1600);
         });
       });
     });
+    // Garis bawah navbar muncul setelah mulai menggulir
+    var nav = document.getElementById('nav');
+    var onScroll = function () { nav.classList.toggle('scrolled', window.scrollY > 8); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    // Elemen muncul halus saat masuk layar
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+    } else {
+      document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
+    }
   </script>
 </body>
 </html>
