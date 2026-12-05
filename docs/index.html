@@ -26,6 +26,8 @@
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 40px); }
+    html.lenis, html.lenis body { height: auto; }
+    html.lenis { scroll-behavior: auto; }
     body { margin: 0; background: var(--bg); color: var(--text); font: 400 17px/1.6 var(--sans);
       -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
     a { color: inherit; text-decoration: none; }
@@ -352,7 +354,13 @@ fisio rapikan --jadwal pasang</pre>
     </div>
   </footer>
 
+  <script src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js" defer></script>
   <script>
+    // Gulir halus dengan Lenis; dilewati bila pengguna meminta gerak dikurangi
+    window.addEventListener('DOMContentLoaded', function () {
+      if (!window.Lenis || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      new Lenis({ autoRaf: true, lerp: 0.1, anchors: true }); // jarak navbar dibaca dari scroll-padding-top
+    });
     // Salin perintah pasang
     document.querySelectorAll('.copy').forEach(function (b) {
       b.addEventListener('click', function () {
