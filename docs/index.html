@@ -192,7 +192,7 @@
 
   <header class="hero">
     <div class="wrap">
-      <a class="kicker" href="https://github.com/Raditt10/fisio-shell/blob/main/CHANGELOG.md"><b>Baru di 1.1.0</b> Lihat &amp; hentikan proses dari <code>fisio cek</code> ›</a>
+      <a class="kicker" href="https://github.com/Raditt10/fisio-shell/blob/main/CHANGELOG.md"><b>Baru di 1.1.0</b> Lihat &amp; hentikan proses dari <code>fisio check</code> ›</a>
       <h1>Rawat sistem Linux<br><span class="grad">kamu dari terminal.</span></h1>
       <p class="lead">Pantau kesehatan dan proses, bersihkan sampah, kelola port, lompat ke proyek, dan rapikan Downloads. Satu perintah yang aman, cepat, dan tanpa dependensi.</p>
       <div class="install" id="pasang">
@@ -215,12 +215,12 @@
         <p class="sub">Semua yang biasa kamu ketik berulang-ulang di terminal, dirangkum jadi satu alat yang rapi.</p>
       </div>
       <div class="tools reveal">
-        <div class="tool"><span class="cmd">fisio cek</span><h3>Kesehatan &amp; proses</h3><p>CPU, RAM, suhu, disk, baterai, dan aplikasi terberat. Buka prosesnya lalu hentikan langsung.</p></div>
-        <div class="tool"><span class="cmd">fisio bersih</span><h3>Ruang disk kembali</h3><p>Kosongkan cache, log, snap lama, Docker, dan <code>node_modules</code> yang terlupa. Selalu pratinjau dulu.</p></div>
+        <div class="tool"><span class="cmd">fisio check</span><h3>Kesehatan &amp; proses</h3><p>CPU, RAM, suhu, disk, baterai, dan aplikasi terberat. Buka prosesnya lalu hentikan langsung.</p></div>
+        <div class="tool"><span class="cmd">fisio clean</span><h3>Ruang disk kembali</h3><p>Kosongkan cache, log, snap lama, Docker, dan <code>node_modules</code> yang terlupa. Selalu pratinjau dulu.</p></div>
         <div class="tool"><span class="cmd">fisio port</span><h3>Port tanpa drama</h3><p>"Port 3000 dipakai siapa?" Lihat prosesnya, lalu hentikan dengan sopan.</p></div>
-        <div class="tool"><span class="cmd">fisio proyek</span><h3>Lompat ke proyek</h3><p>Temukan semua repo, pilih dengan ↑/↓ atau pencarian fuzzy, lalu <code>fp</code> langsung masuk.</p></div>
-        <div class="tool"><span class="cmd">fisio rapikan</span><h3>Downloads yang tenang</h3><p>File tertata per jenis. Bisa dibatalkan, bisa dijadwalkan setiap hari.</p></div>
-        <div class="tool"><span class="cmd">--json · --ringkas</span><h3>Siap diskrip</h3><p>Keluaran JSON, satu baris untuk status bar, pelengkapan zsh/bash, dan man page.</p></div>
+        <div class="tool"><span class="cmd">fisio project</span><h3>Lompat ke proyek</h3><p>Temukan semua repo, pilih dengan ↑/↓ atau pencarian fuzzy, lalu <code>fp</code> langsung masuk.</p></div>
+        <div class="tool"><span class="cmd">fisio tidy</span><h3>Downloads yang tenang</h3><p>File tertata per jenis. Bisa dibatalkan, bisa dijadwalkan setiap hari.</p></div>
+        <div class="tool"><span class="cmd">--json · --brief</span><h3>Siap diskrip</h3><p>Keluaran JSON, satu baris untuk status bar, pelengkapan zsh/bash, dan man page.</p></div>
       </div>
     </div>
   </section>
@@ -234,55 +234,55 @@
       <div class="features">
         <div class="feature reveal">
           <div class="txt">
-            <span class="eyebrow">fisio cek</span>
+            <span class="eyebrow">fisio check</span>
             <h3>Diagnosis dalam satu detik.</h3>
             <p>Membaca <code>/proc</code> langsung. Memori dihitung dengan PSS, jadi browser multi-proses tidak terlihat membengkak. Pilih aplikasi untuk melihat semua prosesnya, lalu hentikan dari sana.</p>
-            <pre>fisio cek --pantau 1
-fisio cek --proses brave
-fisio cek --matikan brave</pre>
+            <pre>fisio check --watch 1
+fisio check --processes brave
+fisio check --kill brave</pre>
           </div>
-          <img src="assets/preview/cek.png" alt="Laporan fisio cek" loading="lazy">
+          <img src="assets/preview/cek.png" alt="Laporan fisio check" loading="lazy">
         </div>
         <div class="feature reveal">
           <div class="txt">
-            <span class="eyebrow">fisio bersih</span>
+            <span class="eyebrow">fisio clean</span>
             <h3>Lihat dulu, baru hapus.</h3>
             <p>Sepuluh target pembersihan dengan ukuran yang jelas. Pilih yang mau dibersihkan, dan fisio melaporkan ruang yang benar-benar kembali.</p>
-            <pre>fisio bersih --uji --detail
-fisio bersih --hanya trash,docker -y</pre>
+            <pre>fisio clean --dry-run --verbose
+fisio clean --only trash,docker -y</pre>
           </div>
-          <img src="assets/preview/bersih.png" alt="Pratinjau fisio bersih" loading="lazy">
+          <img src="assets/preview/bersih.png" alt="Pratinjau fisio clean" loading="lazy">
         </div>
         <div class="feature reveal">
           <div class="txt">
             <span class="eyebrow">fisio port</span>
             <h3>Akhiri EADDRINUSE.</h3>
             <p>Lihat proses, folder kerja, umur, dan apakah layanan terbuka ke jaringan. Penghentian memakai SIGTERM dulu, baru SIGKILL bila perlu.</p>
-            <pre>fisio port 3000 --matikan
-npm run dev -- --port $(fisio port --bebas)</pre>
+            <pre>fisio port 3000 --kill
+npm run dev -- --port $(fisio port --free)</pre>
           </div>
           <img src="assets/preview/port-detail.png" alt="Detail fisio port 3000" loading="lazy">
         </div>
         <div class="feature reveal">
           <div class="txt">
-            <span class="eyebrow">fisio proyek</span>
+            <span class="eyebrow">fisio project</span>
             <h3>Lompat dalam dua ketukan.</h3>
             <p>Mengenali git, Node, Go, Rust, Python, PHP, Flutter, dan lainnya. Sebutkan letak proyekmu sekali saja; proyek yang terakhir dibuka selalu di atas.</p>
-            <pre>fisio config proyek ~/kode   <span class="c"># sekali saja</span>
+            <pre>fisio config project ~/kode   <span class="c"># sekali saja</span>
 fp toko</pre>
           </div>
-          <img src="assets/preview/proyek.png" alt="Pemilih fisio proyek" loading="lazy">
+          <img src="assets/preview/proyek.png" alt="Pemilih fisio project" loading="lazy">
         </div>
         <div class="feature reveal">
           <div class="txt">
-            <span class="eyebrow">fisio rapikan</span>
+            <span class="eyebrow">fisio tidy</span>
             <h3>Downloads yang tenang.</h3>
             <p>Sembilan kategori, nama yang bentrok ditangani otomatis, dan unduhan yang belum selesai tidak disentuh.</p>
-            <pre>fisio rapikan
-fisio rapikan --batal
-fisio rapikan --jadwal pasang</pre>
+            <pre>fisio tidy
+fisio tidy --undo
+fisio tidy --schedule install</pre>
           </div>
-          <img src="assets/preview/rapikan.png" alt="Rencana fisio rapikan" loading="lazy">
+          <img src="assets/preview/rapikan.png" alt="Rencana fisio tidy" loading="lazy">
         </div>
       </div>
     </div>
@@ -296,7 +296,7 @@ fisio rapikan --jadwal pasang</pre>
         <p class="sub">fisio dirancang agar tidak pernah mengejutkan.</p>
       </div>
       <div class="safe reveal">
-        <div><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h3>Pratinjau &amp; konfirmasi</h3><p>Setiap aksi yang mengubah file menampilkan rencana lebih dulu dan punya mode <code>--uji</code>.</p></div>
+        <div><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h3>Pratinjau &amp; konfirmasi</h3><p>Setiap aksi yang mengubah file menampilkan rencana lebih dulu dan punya mode <code>--dry-run</code>.</p></div>
         <div><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h3>Penjaga path</h3><p>Menolak menghapus <code>/</code>, <code>$HOME</code>, dan folder sistem.</p></div>
         <div><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h3>Bisa dipulihkan</h3><p>File lama ke Tong Sampah, dan perapian bisa dibatalkan.</p></div>
         <div><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h3>Tanpa jaringan</h3><p>Tidak ada telemetri dan tidak ada daemon. Semua berjalan lokal.</p></div>

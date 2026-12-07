@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 #
-#   fisio — rawat sistem Linux kamu dari terminal.
-#   Pantau kesehatan, bersihkan sampah, kelola port, lompat ke proyek,
-#   dan rapikan folder Downloads — semuanya dari satu perintah.
+#   fisio — take care of your Linux system from the terminal.
+#   Monitor health, clean junk, manage ports, jump to projects,
+#   and tidy your Downloads folder — all from one command.
 #
 #   https://github.com/Raditt10/fisio
 #
 set -o pipefail
 
 if (( BASH_VERSINFO[0] < 4 )); then
-  echo "fisio membutuhkan bash 4 atau lebih baru (terpasang: $BASH_VERSION)" >&2
+  echo "fisio requires bash 4 or newer (installed: $BASH_VERSION)" >&2
   exit 1
 fi
 
-# Temukan folder lib, ikuti symlink (mis. ~/.local/bin/fisio → repo/bin/fisio).
+# Locate the lib folder, following symlinks (e.g. ~/.local/bin/fisio → repo/bin/fisio).
 _fisio_self=${BASH_SOURCE[0]}
 while [[ -L "$_fisio_self" ]]; do
   _fisio_dir=$(cd -P "$(dirname -- "$_fisio_self")" && pwd)
@@ -24,7 +24,7 @@ FISIO_ROOT=${FISIO_ROOT:-$(cd -P "$(dirname -- "$_fisio_self")/.." && pwd)}
 FISIO_LIB="$FISIO_ROOT/lib"
 unset _fisio_self _fisio_dir
 
-[[ -f "$FISIO_LIB/core.sh" ]] || { echo "fisio: pustaka tidak ditemukan di $FISIO_LIB" >&2; exit 1; }
+[[ -f "$FISIO_LIB/core.sh" ]] || { echo "fisio: library not found in $FISIO_LIB" >&2; exit 1; }
 
 # shellcheck source=lib/core.sh
 source "$FISIO_LIB/core.sh"

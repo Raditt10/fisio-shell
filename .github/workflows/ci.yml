@@ -36,7 +36,7 @@ jobs:
         run: |
           ./install.sh --prefix "$RUNNER_TEMP/pfx" --no-modify-rc
           "$RUNNER_TEMP/pfx/bin/fisio" --version
-          "$RUNNER_TEMP/pfx/bin/fisio" --no-color cek
+          "$RUNNER_TEMP/pfx/bin/fisio" --no-color check
           "$RUNNER_TEMP/pfx/bin/fisio" --no-color doctor
           ./uninstall.sh --prefix "$RUNNER_TEMP/pfx"
           test ! -e "$RUNNER_TEMP/pfx/bin/fisio"

@@ -1,33 +1,33 @@
 # shellcheck shell=bash
-# fisio port — siapa yang memakai port, dan hentikan bila perlu.
+# fisio port — who is using a port, and stop it if needed.
 
 fisio::port::help() {
   cat <<EOF
-${C_BOLD}fisio port${C_RESET} — lihat port yang terpakai dan hentikan prosesnya
+${C_BOLD}fisio port${C_RESET} — see which ports are in use and stop their processes
 
-${C_BOLD}PENGGUNAAN${C_RESET}
-  fisio port                   Daftar semua port TCP yang mendengarkan
-  fisio port <PORT>...         Detail proses pada port, tawarkan untuk menghentikan
-  fisio port <NAMA>            Saring daftar berdasarkan nama proses/perintah (mis. node)
-  fisio port --bebas [MULAI]   Cari port bebas pertama mulai dari MULAI (bawaan 3000)
+${C_BOLD}USAGE${C_RESET}
+  fisio port                   List all listening TCP ports
+  fisio port <PORT>...         Show the process on a port and offer to stop it
+  fisio port <NAME>            Filter the list by process/command name (e.g. node)
+  fisio port --free [START]    Find the first free port from START (default 3000)
 
-${C_BOLD}OPSI${C_RESET}
-  -k, --matikan, --kill   Langsung hentikan proses pada port (tetap minta konfirmasi)
-  -f, --paksa, --force    Gunakan SIGKILL bila proses tidak mau berhenti
-  -u, --udp               Sertakan port UDP pada daftar
-  -b, --bebas, --free     Cari port bebas
-  -h, --help              Tampilkan bantuan ini
+${C_BOLD}OPTIONS${C_RESET}
+  -k, --kill              Stop the process on the port (still asks to confirm)
+  -f, --force             Use SIGKILL if the process won't stop
+  -u, --udp               Include UDP ports in the list
+  -b, --free              Find a free port
+  -h, --help              Show this help
 
-${C_BOLD}CONTOH${C_RESET}
+${C_BOLD}EXAMPLES${C_RESET}
   fisio port
   fisio port 3000
-  fisio port node              ${C_GRAY}# port yang dipakai proses node${C_RESET}
-  fisio port 3000 5173 --matikan -y
-  npm run dev -- --port \$(fisio port --bebas 5173)
+  fisio port node              ${C_GRAY}# ports used by node processes${C_RESET}
+  fisio port 3000 5173 --kill -y
+  npm run dev -- --port \$(fisio port --free 5173)
 EOF
 }
 
-# Keluaran per baris: proto<TAB>port<TAB>alamat<TAB>pid<TAB>nama
+# Output per line: proto<TAB>port<TAB>address<TAB>pid<TAB>name
 fisio::port::_listening() {
   ss -H -lntup 2>/dev/null | awk -v udp="${1:-0}" '
     {
@@ -49,18 +49,18 @@ fisio::port::_listening() {
     }' | sort -t$'\t' -k2,2n -k1,1
 }
 
-# Klasifikasi akses: semua / lokal / alamat tertentu
+# Access scope: all / local / a specific address
 fisio::port::_scope() {
   local addrs=$1 a scope=""
   IFS=, read -r -a list <<<"$addrs"
   for a in "${list[@]}"; do
     case "$a" in
-      0.0.0.0 | "[::]" | "*" | "") echo "semua"; return ;;
-      127.* | "[::1]" | "[::ffff:127."*) scope=${scope:-lokal} ;;
+      0.0.0.0 | "[::]" | "*" | "") echo "all"; return ;;
+      127.* | "[::1]" | "[::ffff:127."*) scope=${scope:-local} ;;
       *) scope=$a ;;
     esac
   done
-  echo "${scope:-lokal}"
+  echo "${scope:-local}"
 }
 
 fisio::port::_cmdline() {
@@ -97,24 +97,24 @@ fisio::port::list() {
   fi
   count=${#rows[@]}
   if [[ -n "$filter" ]]; then
-    fisio::ui::header "port" "$count port cocok dengan '$filter'"
+    fisio::ui::header "port" "$count port(s) matching '$filter'"
   else
-    fisio::ui::header "port" "$count port mendengarkan"
+    fisio::ui::header "port" "$count port(s) listening"
   fi
   if (( count == 0 )); then
-    fisio::ok "Tidak ada port yang mendengarkan."
+    fisio::ok "No listening ports."
     echo
     return
   fi
-  printf '  %s%-7s %-5s %-8s %-8s %-16s %s%s\n' "$C_GRAY" "PORT" "PROTO" "AKSES" "PID" "PROSES" "PERINTAH" "$C_RESET"
+  printf '  %s%-7s %-5s %-8s %-8s %-16s %s%s\n' "$C_GRAY" "PORT" "PROTO" "ACCESS" "PID" "PROCESS" "COMMAND" "$C_RESET"
   local hidden=0 width
   width=$(fisio::term_width)
   for line in "${rows[@]}"; do
     IFS=$'\t' read -r proto port addrs pid name <<<"$line"
     scope=$(fisio::port::_scope "$addrs")
     case "$scope" in
-      semua) sc=$C_YELLOW ;;
-      lokal) sc=$C_GREEN ;;
+      all) sc=$C_YELLOW ;;
+      local) sc=$C_GREEN ;;
       *) sc=$C_BLUE ;;
     esac
     cmd=""
@@ -133,12 +133,12 @@ fisio::port::list() {
       "$sc" "$scope" "$C_RESET" "${pid:--}" "${name:--}" "$C_GRAY" "$cmd" "$C_RESET"
   done
   echo
-  printf '  %s●%s %ssemua%s = terbuka ke jaringan   %s●%s %slokal%s = hanya komputer ini\n' \
+  printf '  %s●%s %sall%s = open to the network   %s●%s %slocal%s = this computer only\n' \
     "$C_YELLOW" "$C_RESET" "$C_GRAY" "$C_RESET" "$C_GREEN" "$C_RESET" "$C_GRAY" "$C_RESET"
   if (( hidden > 0 && EUID != 0 )); then
-    fisio::hint "$hidden proses milik pengguna lain/sistem tersembunyi. Lihat semuanya: sudo fisio port"
+    fisio::hint "$hidden process(es) owned by other users/system are hidden. See all: sudo fisio port"
   fi
-  fisio::hint "Detail & hentikan: fisio port <PORT>"
+  fisio::hint "Details & stop: fisio port <PORT>"
   echo
 }
 
@@ -154,18 +154,18 @@ fisio::port::_wait_exit() {
 fisio::port::kill_pid() {
   local pid=$1 force=$2
   if (( force )); then
-    kill -KILL "$pid" 2>/dev/null || { fisio::error "Gagal menghentikan PID $pid (izin ditolak?)"; return 1; }
+    kill -KILL "$pid" 2>/dev/null || { fisio::error "Could not kill PID $pid (permission denied?)"; return 1; }
     fisio::port::_wait_exit "$pid" 10
-    fisio::ok "Proses $pid dihentikan paksa (SIGKILL)."
+    fisio::ok "Process $pid force-killed (SIGKILL)."
     return 0
   fi
-  kill -TERM "$pid" 2>/dev/null || { fisio::error "Gagal mengirim sinyal ke PID $pid (izin ditolak?)"; return 1; }
-  if fisio::ui::spin "Menunggu proses $pid berhenti…" fisio::port::_wait_exit "$pid" 25; then
-    fisio::ok "Proses $pid berhenti dengan baik (SIGTERM)."
+  kill -TERM "$pid" 2>/dev/null || { fisio::error "Could not signal PID $pid (permission denied?)"; return 1; }
+  if fisio::ui::spin "Waiting for process $pid to exit…" fisio::port::_wait_exit "$pid" 25; then
+    fisio::ok "Process $pid exited cleanly (SIGTERM)."
     return 0
   fi
-  fisio::warn "Proses $pid tidak merespons SIGTERM."
-  if fisio::confirm "Paksa berhenti dengan SIGKILL?" y; then
+  fisio::warn "Process $pid did not respond to SIGTERM."
+  if fisio::confirm "Force kill with SIGKILL?" y; then
     fisio::port::kill_pid "$pid" 1
   else
     return 1
@@ -175,7 +175,7 @@ fisio::port::kill_pid() {
 fisio::port::detail() {
   local port=$1 kill=$2 force=$3
   if ! [[ "$port" =~ ^[0-9]+$ ]] || (( port < 1 || port > 65535 )); then
-    fisio::error "Port tidak valid: '$port' (1–65535)"
+    fisio::error "Invalid port: '$port' (1–65535)"
     return 2
   fi
 
@@ -184,13 +184,13 @@ fisio::port::detail() {
 
   if (( ${#pids[@]} == 0 )); then
     if fisio::port::_in_use "$port"; then
-      printf '  %s●%s Port %s%s%s dipakai, tapi prosesnya milik pengguna lain atau sistem.\n' \
+      printf '  %s●%s Port %s%s%s is in use, but the process belongs to another user or the system.\n' \
         "$C_YELLOW" "$C_RESET" "$C_BOLD" "$port" "$C_RESET"
-      fisio::hint "Jalankan dengan sudo untuk melihat & menghentikannya: sudo fisio port $port"
+      fisio::hint "Run with sudo to see & stop it: sudo fisio port $port"
       echo
       return 1
     fi
-    printf '  %s✔%s Port %s%s%s bebas — siap dipakai.\n\n' "$C_GREEN" "$C_RESET" "$C_BOLD" "$port" "$C_RESET"
+    printf '  %s✔%s Port %s%s%s is free — ready to use.\n\n' "$C_GREEN" "$C_RESET" "$C_BOLD" "$port" "$C_RESET"
     return 0
   fi
 
@@ -205,20 +205,20 @@ fisio::port::detail() {
     addrs=$(fisio::port::_listening 1 | awk -F'\t' -v p="$port" -v id="$pid" '$2 == p && $4 == id {print $3; exit}')
     scope=$(fisio::port::_scope "$addrs")
 
-    printf '  %s●%s Port %s%s%s dipakai oleh %s%s%s %s(PID %s)%s\n\n' "$C_RED" "$C_RESET" \
+    printf '  %s●%s Port %s%s%s is used by %s%s%s %s(PID %s)%s\n\n' "$C_RED" "$C_RESET" \
       "$C_BOLD$C_TEAL" "$port" "$C_RESET" "$C_BOLD" "$name" "$C_RESET" "$C_GRAY" "$pid" "$C_RESET"
-    printf '    %s%-10s%s %s\n' "$C_GRAY" "Perintah" "$C_RESET" "${cmd:-—}"
+    printf '    %s%-10s%s %s\n' "$C_GRAY" "Command" "$C_RESET" "${cmd:-—}"
     printf '    %s%-10s%s %s\n' "$C_GRAY" "Folder" "$C_RESET" "${cwd:+${cwd/#$HOME/\~}}"
-    printf '    %s%-10s%s %s\n' "$C_GRAY" "Pengguna" "$C_RESET" "${user:-—}"
-    [[ -n "$etime" ]] && printf '    %s%-10s%s %s\n' "$C_GRAY" "Berjalan" "$C_RESET" "$(fisio::duration "$etime")"
-    [[ -n "$rss" ]] && printf '    %s%-10s%s %s\n' "$C_GRAY" "Memori" "$C_RESET" "$(fisio::human_bytes $((rss * 1024)))"
-    printf '    %s%-10s%s %s %s(%s)%s\n\n' "$C_GRAY" "Akses" "$C_RESET" "$scope" "$C_GRAY" "${addrs//,/, }" "$C_RESET"
+    printf '    %s%-10s%s %s\n' "$C_GRAY" "User" "$C_RESET" "${user:-—}"
+    [[ -n "$etime" ]] && printf '    %s%-10s%s %s\n' "$C_GRAY" "Running" "$C_RESET" "$(fisio::duration "$etime")"
+    [[ -n "$rss" ]] && printf '    %s%-10s%s %s\n' "$C_GRAY" "Memory" "$C_RESET" "$(fisio::human_bytes $((rss * 1024)))"
+    printf '    %s%-10s%s %s %s(%s)%s\n\n' "$C_GRAY" "Access" "$C_RESET" "$scope" "$C_GRAY" "${addrs//,/, }" "$C_RESET"
 
     if (( kill )) || { fisio::is_tty && [[ "${FISIO_YES:-0}" != 1 ]]; }; then
-      if fisio::confirm "Hentikan $name (PID $pid)?"; then
+      if fisio::confirm "Stop $name (PID $pid)?"; then
         fisio::port::kill_pid "$pid" "$force"
       else
-        fisio::hint "Dibiarkan berjalan."
+        fisio::hint "Left running."
       fi
       echo
     fi
@@ -227,33 +227,33 @@ fisio::port::detail() {
 
 fisio::port::free() {
   local p=${1:-3000}
-  [[ "$p" =~ ^[0-9]+$ ]] || fisio::die "Port awal tidak valid: $p"
+  [[ "$p" =~ ^[0-9]+$ ]] || fisio::die "Invalid start port: $p"
   local used
   used=$(ss -H -ltnu 2>/dev/null | awk '{n = split($5, a, ":"); print a[n]}' | sort -un)
   while (( p <= 65535 )); do
     grep -qx "$p" <<<"$used" || { echo "$p"; return 0; }
     p=$((p + 1))
   done
-  fisio::die "Tidak ada port bebas yang ditemukan."
+  fisio::die "No free port found."
 }
 
 fisio::cmd::port() {
   local kill=0 force=0 udp=0 free=0 free_from=""
   local -a ports=() filters=()
-  fisio::has ss || fisio::die "Perintah 'ss' (iproute2) dibutuhkan."
+  fisio::has ss || fisio::die "The 'ss' command (iproute2) is required."
   while (( $# )); do
     case "$1" in
-      -k | --matikan | --kill) kill=1 ;;
-      -f | --paksa | --force) force=1 kill=1 ;;
+      -k | --kill) kill=1 ;;
+      -f | --force) force=1 kill=1 ;;
       -u | --udp) udp=1 ;;
-      -b | --bebas | --free)
+      -b | --free)
         free=1
         if [[ "${2:-}" =~ ^[0-9]+$ ]]; then free_from=$2; shift; fi ;;
       -h | --help) fisio::port::help; return ;;
-      -*) fisio::die "Opsi tidak dikenal: $1 (lihat 'fisio port --help')" ;;
+      -*) fisio::die "Unknown option: $1 (see 'fisio port --help')" ;;
       *)
         if [[ "$1" =~ ^[0-9]+$ ]]; then ports+=("$1")
-        elif [[ "$1" =~ ^[0-9] ]]; then fisio::die "Port tidak valid: '$1'"
+        elif [[ "$1" =~ ^[0-9] ]]; then fisio::die "Invalid port: '$1'"
         else filters+=("$1"); fi ;;
     esac
     shift
@@ -261,7 +261,7 @@ fisio::cmd::port() {
 
   if (( free )); then fisio::port::free "$free_from"; return; fi
   if (( ${#ports[@]} == 0 )); then
-    (( kill )) && fisio::die "Sebutkan port yang mau dihentikan, mis: fisio port 3000 --matikan"
+    (( kill )) && fisio::die "Give a port to stop, e.g. fisio port 3000 --kill"
     fisio::port::list "$udp" "${filters[*]}"
     return
   fi

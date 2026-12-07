@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Pemasang fisio
+# fisio installer
 #
 #   curl -fsSL https://raw.githubusercontent.com/Raditt10/fisio/main/install.sh | bash
 #   ./install.sh [--prefix DIR] [--no-modify-rc] [--yes]
@@ -29,7 +29,7 @@ while (( $# )); do
     -h | --help)
       sed -n '3,7p' "$0" | sed 's/^# \{0,1\}//'
       exit 0 ;;
-    *) die "Opsi tidak dikenal: $1" ;;
+    *) die "Unknown option: $1" ;;
   esac
   shift
 done
@@ -40,43 +40,43 @@ MAN_DIR="$PREFIX/share/man/man1"
 ZSH_COMP_DIR="$PREFIX/share/zsh/site-functions"
 BASH_COMP_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion/completions"
 
-printf '\n  %s%sfisio%s %s— pemasang%s\n\n' "$B" "$T" "$N" "$D" "$N"
+printf '\n  %s%sfisio%s %s— installer%s\n\n' "$B" "$T" "$N" "$D" "$N"
 
-[[ "$(uname -s)" == Linux ]] || die "fisio hanya mendukung Linux."
-(( BASH_VERSINFO[0] >= 4 )) || die "Butuh bash ≥ 4 (terpasang: $BASH_VERSION)."
+[[ "$(uname -s)" == Linux ]] || die "fisio only supports Linux."
+(( BASH_VERSINFO[0] >= 4 )) || die "Requires bash ≥ 4 (installed: $BASH_VERSION)."
 
-# Sumber: folder repo ini, atau unduh dari GitHub.
+# Source: this repo folder, or download from GitHub.
 SRC=""
 script_dir=$(cd -P "$(dirname -- "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || true)
 if [[ -n "$script_dir" && -f "$script_dir/lib/core.sh" && -f "$script_dir/bin/fisio" ]]; then
   SRC=$script_dir
 else
-  command -v git >/dev/null || die "git dibutuhkan untuk mengunduh fisio."
+  command -v git >/dev/null || die "git is required to download fisio."
   TMP=$(mktemp -d)
   trap 'rm -rf "$TMP"' EXIT
-  say "Mengunduh fisio dari GitHub…"
-  git clone --quiet --depth 1 "$REPO_URL" "$TMP/fisio" || die "Gagal mengunduh $REPO_URL"
+  say "Downloading fisio from GitHub…"
+  git clone --quiet --depth 1 "$REPO_URL" "$TMP/fisio" || die "Failed to download $REPO_URL"
   SRC="$TMP/fisio"
 fi
 
-say "Memasang ke $DEST"
+say "Installing to $DEST"
 mkdir -p "$DEST" "$BIN_DIR" "$MAN_DIR" "$ZSH_COMP_DIR" "$BASH_COMP_DIR"
 rm -rf "${DEST:?}/bin" "${DEST:?}/lib" "${DEST:?}/completions"
 cp -R "$SRC/bin" "$SRC/lib" "$SRC/completions" "$DEST/"
 chmod +x "$DEST/bin/fisio"
 ln -sfn "$DEST/bin/fisio" "$BIN_DIR/fisio"
-ok "Perintah: $BIN_DIR/fisio"
+ok "Command: $BIN_DIR/fisio"
 
 cp "$SRC/completions/fisio.bash" "$BASH_COMP_DIR/fisio"
 cp "$SRC/completions/_fisio" "$ZSH_COMP_DIR/_fisio"
-ok "Pelengkapan bash & zsh"
+ok "bash & zsh completion"
 
 if [[ -f "$SRC/docs/fisio.1" ]]; then
   cp "$SRC/docs/fisio.1" "$MAN_DIR/fisio.1"
-  ok "Halaman manual: man fisio"
+  ok "Man page: man fisio"
 fi
 
-# Integrasi shell (fungsi fp + pelengkapan)
+# Shell integration (fp function + completion)
 shell_name=${SHELL##*/}
 rc=""
 case "$shell_name" in
@@ -86,22 +86,22 @@ esac
 line="eval \"\$(fisio init $shell_name)\"  # fisio"
 if [[ -n "$rc" ]]; then
   if grep -q 'fisio init' "$rc" 2>/dev/null; then
-    ok "Integrasi shell sudah ada di $rc"
+    ok "Shell integration already in $rc"
   else
     if [[ "$MODIFY_RC" == ask ]]; then
       if [[ -r /dev/tty ]]; then
-        printf '  %s?%s Tambahkan integrasi shell (perintah fp) ke %s? [Y/n] ' "$T" "$N" "$rc"
+        printf '  %s?%s Add shell integration (fp command) to %s? [Y/n] ' "$T" "$N" "$rc"
         read -r reply </dev/tty || reply=n
-        [[ "${reply:-y}" =~ ^[YyJj] ]] && MODIFY_RC=yes || MODIFY_RC=no
+        [[ "${reply:-y}" =~ ^[Yy] ]] && MODIFY_RC=yes || MODIFY_RC=no
       else
         MODIFY_RC=no
       fi
     fi
     if [[ "$MODIFY_RC" == yes ]]; then
       printf '\n%s\n' "$line" >>"$rc"
-      ok "Integrasi shell ditambahkan ke $rc"
+      ok "Shell integration added to $rc"
     else
-      warn "Lewati integrasi shell. Tambahkan manual ke $rc:"
+      warn "Skipped shell integration. Add it to $rc manually:"
       printf '      %s\n' "$line"
     fi
   fi
@@ -109,9 +109,9 @@ fi
 
 case ":$PATH:" in
   *":$BIN_DIR:"*) ;;
-  *) warn "$BIN_DIR belum ada di PATH. Tambahkan:  export PATH=\"$BIN_DIR:\$PATH\"" ;;
+  *) warn "$BIN_DIR is not on PATH. Add:  export PATH=\"$BIN_DIR:\$PATH\"" ;;
 esac
 
-printf '\n  %s✨ fisio %s terpasang!%s\n' "$B$G" "$("$DEST/bin/fisio" --version | awk '{print $2}')" "$N"
-printf '  %sBuka terminal baru, lalu coba:%s %sfisio%s  ·  %sfisio cek%s  ·  %sfisio doctor%s\n\n' \
+printf '\n  %s✨ fisio %s installed!%s\n' "$B$G" "$("$DEST/bin/fisio" --version | awk '{print $2}')" "$N"
+printf '  %sOpen a new terminal, then try:%s %sfisio%s  ·  %sfisio check%s  ·  %sfisio doctor%s\n\n' \
   "$D" "$N" "$B" "$N" "$B" "$N" "$B" "$N"

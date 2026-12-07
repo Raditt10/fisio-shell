@@ -1,6 +1,6 @@
 # shellcheck shell=bash
-# fisio — inti: warna, log, utilitas umum.
-# File ini di-source oleh bin/fisio; jangan dijalankan langsung.
+# fisio — core: colors, logging, shared utilities.
+# Sourced by bin/fisio; do not run directly.
 
 FISIO_VERSION="1.1.0"
 
@@ -10,7 +10,7 @@ FISIO_CACHE_DIR="${FISIO_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/fisio}"
 FISIO_CONFIG_FILE="${FISIO_CONFIG_FILE:-$FISIO_CONFIG_DIR/config.sh}"
 
 # ---------------------------------------------------------------------------
-# Warna
+# Colors
 # ---------------------------------------------------------------------------
 
 fisio::use_color() {
@@ -35,7 +35,7 @@ fisio::init_colors() {
 }
 
 # ---------------------------------------------------------------------------
-# Log & pesan (semua ke stderr agar stdout tetap bersih untuk data)
+# Logging & messages (all to stderr so stdout stays clean for data)
 # ---------------------------------------------------------------------------
 
 fisio::info()    { printf '  %s›%s %s\n' "$C_BLUE" "$C_RESET" "$*" >&2; }
@@ -50,7 +50,7 @@ fisio::has() { command -v "$1" >/dev/null 2>&1; }
 fisio::is_tty() { [[ -t 0 && -t 2 ]]; }
 
 # ---------------------------------------------------------------------------
-# Format angka
+# Number formatting
 # ---------------------------------------------------------------------------
 
 # fisio::human_bytes <bytes>  →  "1.4 GB"
@@ -64,14 +64,14 @@ fisio::human_bytes() {
   }'
 }
 
-# fisio::percent <part> <total>  →  bilangan bulat 0-100
+# fisio::percent <part> <total>  →  integer 0-100
 fisio::percent() {
   local part=${1:-0} total=${2:-0}
   (( total > 0 )) || { echo 0; return; }
   echo $(( (part * 100 + total / 2) / total ))
 }
 
-# fisio::duration <detik>  →  "3h 12m"
+# fisio::duration <seconds>  →  "3h 12m"
 fisio::duration() {
   local s=${1:-0} d h m
   d=$((s / 86400)) h=$((s % 86400 / 3600)) m=$((s % 3600 / 60))
@@ -82,7 +82,7 @@ fisio::duration() {
   fi
 }
 
-# fisio::level_color <nilai> <kuning> <merah>  →  kode warna
+# fisio::level_color <value> <yellow> <red>  →  color code
 fisio::level_color() {
   local v=$1 warn=$2 crit=$3
   if (( v >= crit )); then printf '%s' "$C_RED"
@@ -92,10 +92,10 @@ fisio::level_color() {
 }
 
 # ---------------------------------------------------------------------------
-# Konfirmasi
+# Confirmation
 # ---------------------------------------------------------------------------
 
-# fisio::confirm "Pertanyaan?" [default y|n]
+# fisio::confirm "Question?" [default y|n]
 fisio::confirm() {
   local prompt=$1 def=${2:-n} hint reply
   [[ "${FISIO_YES:-0}" == 1 ]] && return 0
@@ -107,14 +107,14 @@ fisio::confirm() {
   printf '%s?%s %s %s[%s]%s ' "$C_MAGENTA" "$C_RESET" "$prompt" "$C_GRAY" "$hint" "$C_RESET" >&2
   read -r reply </dev/tty || reply=""
   reply=${reply:-$def}
-  [[ "$reply" =~ ^[YyJj] ]]
+  [[ "$reply" =~ ^[Yy] ]]
 }
 
 # ---------------------------------------------------------------------------
-# Keamanan penghapusan
+# Safe deletion
 # ---------------------------------------------------------------------------
 
-# Menolak path kosong, root, atau $HOME itu sendiri.
+# Refuse empty paths, root, or $HOME itself.
 fisio::safe_path() {
   local p=$1
   [[ -n "$p" && "$p" == /* ]] || return 1
@@ -128,13 +128,13 @@ fisio::safe_path() {
 fisio::safe_rm() {
   local p
   for p in "$@"; do
-    fisio::safe_path "$p" || { fisio::error "Menolak menghapus path berbahaya: '$p'"; return 1; }
+    fisio::safe_path "$p" || { fisio::error "Refusing to delete dangerous path: '$p'"; return 1; }
     rm -rf -- "$p"
   done
 }
 
-# Pindahkan ke Tong Sampah (bisa dipulihkan). Pakai gio bila tersedia,
-# jika tidak, ikuti spesifikasi freedesktop secara manual.
+# Move to Trash (recoverable). Uses gio when available,
+# otherwise follows the freedesktop spec manually.
 fisio::trash() {
   local f base dest info n
   local tdir="${XDG_DATA_HOME:-$HOME/.local/share}/Trash"
@@ -152,10 +152,10 @@ fisio::trash() {
 }
 
 # ---------------------------------------------------------------------------
-# Lain-lain
+# Misc
 # ---------------------------------------------------------------------------
 
-# Ukuran folder dalam byte (0 bila tidak ada). Kesalahan izin diabaikan.
+# Folder size in bytes (0 if missing). Permission errors are ignored.
 fisio::du_bytes() {
   local total=0 s p
   for p in "$@"; do
@@ -175,7 +175,7 @@ fisio::ensure_dirs() {
   mkdir -p "$FISIO_STATE_DIR" "$FISIO_CACHE_DIR" 2>/dev/null || true
 }
 
-# Lebar terminal, dibatasi agar tampilan tetap rapi.
+# Terminal width, clamped to keep the layout tidy.
 fisio::term_width() {
   local w=${COLUMNS:-}
   [[ -z "$w" ]] && w=$(tput cols 2>/dev/null || echo 80)
@@ -184,5 +184,5 @@ fisio::term_width() {
   echo "$w"
 }
 
-# Hilangkan kode ANSI untuk menghitung panjang teks.
+# Strip ANSI codes to measure text length.
 fisio::strip_ansi() { sed -E 's/\x1b\[[0-9;]*m//g'; }

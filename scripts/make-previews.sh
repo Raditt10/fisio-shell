@@ -47,7 +47,7 @@ echo "ref: refs/heads/feat/grafik" >"$HOME/work/klien-a/dashboard-admin/.git/HEA
 touch "$HOME/work/klien-a/dashboard-admin/package.json"
 mkdir -p "$XDG_STATE_HOME/fisio"
 printf '%s\t%s\n' "$(date +%s)" "$HOME/projects/toko-online" "$(date +%s)" "$HOME/projects/api-gateway" \
-  >"$XDG_STATE_HOME/fisio/proyek-terakhir"
+  >"$XDG_STATE_HOME/fisio/project-recent"
 
 # --- Unduhan demo --------------------------------------------------------------
 DL="$HOME/Downloads"
@@ -90,16 +90,16 @@ echo "Membuat pratinjau…"
 capture menu "$FISIO"
 render menu "fisio" "fisio"
 
-capture cek "$FISIO" cek
-render cek "fisio cek" "fisio cek"
+capture cek "$FISIO" check
+render cek "fisio check" "fisio check"
 
-capture cek-ringkas "$FISIO" cek --ringkas
-render cek-ringkas "fisio cek --ringkas" "fisio cek --ringkas"
+capture cek-ringkas "$FISIO" check --brief
+render cek-ringkas "fisio check --brief" "fisio check --brief"
 
 # bersih memindai HOME asli (mode uji, tidak menghapus apa pun)
-capture bersih env HOME="$REAL_HOME" XDG_CACHE_HOME="$REAL_HOME/.cache" "$FISIO" bersih --uji
+capture bersih env HOME="$REAL_HOME" XDG_CACHE_HOME="$REAL_HOME/.cache" "$FISIO" clean --dry-run
 sed -i 's#'"$REAL_HOME"'#~#g' "$SANDBOX/bersih.ansi"
-render bersih "fisio bersih" "fisio bersih --uji"
+render bersih "fisio clean" "fisio clean --dry-run"
 
 # Server demo untuk pratinjau port
 start_server() { # port bind folder
@@ -117,11 +117,11 @@ render port "fisio port" "fisio port python"
 capture port-detail "$FISIO" port 3000
 render port-detail "fisio port 3000" "fisio port 3000"
 
-capture proyek "$FISIO" proyek --daftar
-render proyek "fisio proyek" "fisio proyek --daftar"
+capture proyek "$FISIO" project --list
+render proyek "fisio project" "fisio project --list"
 
-capture rapikan "$FISIO" rapikan --uji
-render rapikan "fisio rapikan" "fisio rapikan --uji"
+capture rapikan "$FISIO" tidy --dry-run
+render rapikan "fisio tidy" "fisio tidy --dry-run"
 
 capture help "$FISIO" --help
 render help "fisio --help" "fisio --help"

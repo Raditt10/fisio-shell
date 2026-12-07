@@ -30,8 +30,8 @@ Pantau kesehatan sistem, bersihkan sampah, kelola port, lompat ke proyek,<br>dan
 
 ## Baru di 1.1.0
 
-- **`fisio cek`** menggantikan `fisio sehat` (nama lama tetap jalan). Selain kesehatan sistem, kini kamu bisa **melihat semua proses dan menghentikannya** langsung dari laporan.
-- **Atur folder proyek tanpa menyunting file:** `fisio config proyek`. Cukup sebutkan letaknya, salah ketik umum ditebak otomatis.
+- **`fisio check`**: selain kesehatan sistem, kini kamu bisa **melihat semua proses dan menghentikannya** langsung dari laporan.
+- **Atur folder proyek tanpa menyunting file:** `fisio config project`. Cukup sebutkan letaknya, salah ketik umum ditebak otomatis.
 - **Data lebih akurat:** baterai tahu kapan charger terpasang, CPU menampilkan model serta inti fisik dan utas.
 
 Rincian lengkap ada di [CHANGELOG](CHANGELOG.md).
@@ -40,19 +40,20 @@ Rincian lengkap ada di [CHANGELOG](CHANGELOG.md).
 
 | Perintah | Kegunaan |
 |---|---|
-| **`fisio cek`** | CPU, RAM, swap/zram, suhu, disk, baterai, dan aplikasi paling boros dalam satu layar, lengkap dengan **saran**. Buka semua proses sebuah aplikasi dan **hentikan langsung** dari sini. |
-| **`fisio bersih`** | Pindai lalu bersihkan Tong Sampah, thumbnail, cache developer (pip/npm/go…), APT, journal, snap lama, Docker, `node_modules` terlupa, dan Homebrew. **Selalu pratinjau dulu.** |
+| **`fisio check`** | CPU, RAM, swap/zram, suhu, disk, baterai, dan aplikasi paling boros dalam satu layar, lengkap dengan **saran**. Buka semua proses sebuah aplikasi dan **hentikan langsung** dari sini. |
+| **`fisio clean`** | Pindai lalu bersihkan Tong Sampah, thumbnail, cache developer (pip/npm/go…), APT, journal, snap lama, Docker, `node_modules` terlupa, dan Homebrew. **Selalu pratinjau dulu.** |
 | **`fisio port`** | "Port 3000 dipakai siapa?" Lihat proses, folder, dan umurnya, lalu hentikan dengan sopan (SIGTERM, baru SIGKILL bila perlu). |
-| **`fisio proyek`** | Temukan semua repo dan proyekmu, pilih dengan pencarian *fuzzy*, lalu `cd` atau buka di editor. Proyek yang terakhir dibuka muncul paling atas. |
-| **`fisio rapikan`** | Rapikan `~/Downloads` ke folder Gambar, Dokumen, Installer, dan lainnya. **Bisa di-undo**, bisa dijadwalkan harian. |
+| **`fisio project`** | Temukan semua repo dan proyekmu, pilih dengan pencarian *fuzzy*, lalu `cd` atau buka di editor. Proyek yang terakhir dibuka muncul paling atas. |
+| **`fisio install`** | Pasang aplikasi dari unduhan: `.deb`, `.rpm`, `.pkg.tar.zst`, `.AppImage`, `.flatpak`, `.snap`. AppImage langsung muncul di menu aplikasi. |
+| **`fisio tidy`** | Rapikan `~/Downloads` ke folder Images, Documents, Installers, dan lainnya. **Bisa di-undo**, bisa dijadwalkan harian. |
 
 **Kenapa fisio?**
 
 - **Aman secara bawaan.** Setiap aksi yang menghapus atau memindahkan file selalu menampilkan rencana dulu, meminta konfirmasi, dan menolak path berbahaya (`/`, `$HOME`, `/usr`, …). File lama dibuang ke Tong Sampah, bukan dihapus permanen.
 - **Tanpa dependensi.** Cukup bash ≥ 4 dan perkakas standar Linux (`ps`, `df`, `ss`, `find`). `fzf` opsional untuk pemilih yang lebih enak.
-- **Cepat.** `fisio cek` selesai dalam ±0,7 detik dan membaca `/proc` langsung, tanpa daemon.
-- **Berbahasa Indonesia**, dengan alias bahasa Inggris (`check`, `clean`, `project`, `tidy`).
-- **Mudah diskrip.** Tersedia keluaran `--json`, mode `--ringkas` untuk status bar, dan kode keluar yang jelas.
+- **Cepat.** `fisio check` selesai dalam ±0,7 detik dan membaca `/proc` langsung, tanpa daemon.
+- **Perintah singkat berbahasa Inggris** (`check`, `clean`, `port`, `project`, `tidy`, `install`) dengan singkatan seperti `c`, `p`, `r`.
+- **Mudah diskrip.** Tersedia keluaran `--json`, mode `--brief` untuk status bar, dan kode keluar yang jelas.
 
 ## Instalasi
 
@@ -91,40 +92,40 @@ fisio          # menu interaktif
 
 ## Penggunaan
 
-### `fisio cek`: kesehatan sistem & proses
+### `fisio check`: kesehatan sistem & proses
 
-<img src="docs/assets/preview/cek.png" alt="fisio cek" width="760">
+<img src="docs/assets/preview/cek.png" alt="fisio check" width="760">
 
 ```bash
-fisio cek                 # laporan lengkap + saran
-fisio cek --pantau 1      # perbarui tiap detik (seperti top, tapi ramah)
-fisio cek --ringkas       # satu baris, cocok untuk i3/polybar/tmux
-fisio cek --json | jq .   # untuk skrip & monitoring
+fisio check                 # laporan lengkap + saran
+fisio check --watch 1      # perbarui tiap detik (seperti top, tapi ramah)
+fisio check --brief       # satu baris, cocok untuk i3/polybar/tmux
+fisio check --json | jq .   # untuk skrip & monitoring
 ```
 
-**Lihat dan hentikan proses.** Di bawah laporan, pilih aplikasi dengan ↑/↓ lalu Enter untuk melihat semua prosesnya, atau pilih **Semua proses**. Lalu ketik PID yang mau dihentikan, atau `semua`. Bisa juga langsung dari shell:
+**Lihat dan hentikan proses.** Di bawah laporan, pilih aplikasi dengan ↑/↓ lalu Enter untuk melihat semua prosesnya, atau pilih **All processes**. Lalu ketik PID yang mau dihentikan, atau `all`. Bisa juga langsung dari shell:
 
 ```bash
-fisio cek --proses brave      # PID, pengguna, memori, CPU, dan perintah tiap proses
-fisio cek --matikan brave     # hentikan semua proses bernama persis "brave"
-fisio cek --matikan 4123 -f   # hentikan satu PID dengan SIGKILL
+fisio check --processes brave      # PID, pengguna, memori, CPU, dan perintah tiap proses
+fisio check --kill brave     # hentikan semua proses bernama persis "brave"
+fisio check --kill 4123 -f   # hentikan satu PID dengan SIGKILL
 ```
 
 fisio selalu meminta konfirmasi sekali sebelum menghentikan, mengirim SIGTERM dulu (aplikasi sempat menyimpan pekerjaannya), dan tidak pernah menyentuh PID 1 atau dirinya sendiri.
 
 Memori per aplikasi dihitung dengan **PSS** (memori bersama dibagi adil), jadi angkanya tidak membengkak seperti RSS untuk aplikasi multi-proses seperti browser. Rasio kompresi zram dan status pelindung OOM (`earlyoom`, `nohang`, `systemd-oomd`) ikut ditampilkan.
 
-<img src="docs/assets/preview/cek-ringkas.png" alt="fisio cek --ringkas" width="620">
+<img src="docs/assets/preview/cek-ringkas.png" alt="fisio check --brief" width="620">
 
-### `fisio bersih`: kosongkan ruang disk
+### `fisio clean`: kosongkan ruang disk
 
-<img src="docs/assets/preview/bersih.png" alt="fisio bersih" width="760">
+<img src="docs/assets/preview/bersih.png" alt="fisio clean" width="760">
 
 ```bash
-fisio bersih                       # pindai → pilih nomor → bersihkan
-fisio bersih --uji --detail        # hanya lihat, tanpa menghapus apa pun
-fisio bersih --hanya trash,docker -y
-fisio bersih --semua               # sertakan target opsional (cache browser)
+fisio clean                       # pindai → pilih nomor → bersihkan
+fisio clean --dry-run --verbose        # hanya lihat, tanpa menghapus apa pun
+fisio clean --only trash,docker -y
+fisio clean --all               # sertakan target opsional (cache browser)
 ```
 
 Target bertanda ● dipilih secara bawaan dan ○ bersifat opsional. Target bertanda **sudo** meminta kata sandi sekali di awal. Di akhir, fisio melaporkan ruang yang benar-benar dibebaskan dan perubahan ruang kosong di `/`.
@@ -140,45 +141,65 @@ Target bertanda ● dipilih secara bawaan dan ○ bersifat opsional. Target bert
 fisio port                  # semua port TCP yang mendengarkan
 fisio port node             # saring berdasarkan nama proses/perintah
 fisio port 3000             # detail + tawaran menghentikan
-fisio port 3000 8080 --matikan -y
-npm run dev -- --port $(fisio port --bebas 5173)   # cari port bebas
+fisio port 3000 8080 --kill -y
+npm run dev -- --port $(fisio port --free 5173)   # cari port bebas
 ```
 
-Kolom **AKSES** langsung menunjukkan apakah layanan **terbuka ke jaringan** (`semua`) atau **hanya lokal**.
+Kolom **ACCESS** langsung menunjukkan apakah layanan **terbuka ke jaringan** (`all`) atau **hanya lokal** (`local`).
 
-### `fisio proyek` & `fp`: lompat ke proyek
+### `fisio project` & `fp`: lompat ke proyek
 
-<img src="docs/assets/preview/proyek.png" alt="fisio proyek" width="760">
+<img src="docs/assets/preview/proyek.png" alt="fisio project" width="760">
 
 ```bash
 fp                 # pilih proyek → langsung cd   (butuh integrasi shell)
 fp api             # saring; jika hanya satu yang cocok, langsung masuk
-fisio proyek web --buka    # buka di VS Code / $EDITOR
-fisio proyek --daftar      # tabel semua proyek
+fisio project web --open    # buka di VS Code / $EDITOR
+fisio project --list      # tabel semua proyek
 ```
 
-fisio mengenali repo git dan proyek Node, Go, Rust, Python, PHP, Java, Ruby, Flutter, Deno, Elixir, C/C++, Docker, dan Make. Sebutkan letak proyek kamu sekali saja: `fisio config proyek ~/kode` (atau tanpa argumen untuk tanya-jawab).
+fisio mengenali repo git dan proyek Node, Go, Rust, Python, PHP, Java, Ruby, Flutter, Deno, Elixir, C/C++, Docker, dan Make. Sebutkan letak proyek kamu sekali saja: `fisio config project ~/kode` (atau tanpa argumen untuk tanya-jawab).
 
-### `fisio rapikan`: Downloads yang rapi
+### `fisio tidy`: Downloads yang rapi
 
-<img src="docs/assets/preview/rapikan.png" alt="fisio rapikan" width="620">
+<img src="docs/assets/preview/rapikan.png" alt="fisio tidy" width="620">
 
 ```bash
-fisio rapikan              # lihat rencana → konfirmasi
-fisio rapikan --batal      # kembalikan seperti semula
-fisio rapikan --lama 60    # file > 60 hari → Tong Sampah
-fisio rapikan --jadwal pasang   # rapikan otomatis setiap hari (systemd --user)
+fisio tidy              # lihat rencana → konfirmasi
+fisio tidy --undo      # kembalikan seperti semula
+fisio tidy --old 60    # file > 60 hari → Tong Sampah
+fisio tidy --schedule install   # rapikan otomatis setiap hari (systemd --user)
 ```
 
 Unduhan yang belum selesai (`.part`, `.crdownload`), file tersembunyi, subfolder, dan file yang baru berumur kurang dari 2 menit **tidak disentuh**. Nama yang bentrok otomatis menjadi `foto (1).jpg`.
+
+### `fisio install`: dari unduhan jadi aplikasi
+
+```bash
+fisio install                       # pilih installer di Downloads → terpasang
+fisio install code_1.96_amd64.deb   # pasang file tertentu
+fisio install --list              # lihat installer yang ditemukan
+fisio install --dry-run Obsidian.AppImage   # tampilkan perintahnya saja
+```
+
+| Format | Cara fisio memasang |
+|---|---|
+| `.deb` | `sudo apt-get install ./file.deb` (dependensi ikut terpasang) |
+| `.rpm` | `dnf` / `zypper`, atau `alien` di Ubuntu/Debian |
+| `.pkg.tar.zst` | `sudo pacman -U` (Arch, Manjaro, EndeavourOS) |
+| `.AppImage` | Dipindah ke `~/Applications`, `chmod +x`, entri menu + ikon dibuat otomatis |
+| `.flatpakref` / `.flatpak` | `flatpak install --from` / `--bundle` |
+| `.snap` | `sudo snap install --dangerous` (`--classic` bila snap memintanya) |
+
+Installer juga dicari di `Downloads/Installers/` hasil `fisio tidy`. Setelah terpasang, fisio menawarkan untuk membuang installer ke Tong Sampah.
 
 ## Konfigurasi
 
 Hal pertama yang perlu diatur adalah letak folder proyek. Tidak perlu menyunting file:
 
 ```bash
-fisio config proyek                         # tanya-jawab, Tab untuk melengkapi folder
-fisio config proyek ~/kode /media/data/kode # atau langsung sebutkan foldernya
+fisio config project                         # tanya-jawab, Tab untuk melengkapi folder
+fisio config project ~/kode /media/data/kode # atau langsung sebutkan foldernya
 fisio config                                # lihat semua nilai yang aktif
 ```
 
@@ -214,9 +235,9 @@ Baris ini menambahkan fungsi **`fp`** dan pelengkapan *tab* untuk semua perintah
 ## FAQ
 
 <details>
-<summary><b>Apakah <code>fisio bersih</code> aman?</b></summary>
+<summary><b>Apakah <code>fisio clean</code> aman?</b></summary>
 
-Ya. fisio hanya menyentuh lokasi cache yang terdefinisi jelas (lihat `fisio bersih --daftar`), selalu menampilkan pratinjau, dan meminta konfirmasi. Penghapusan dijaga oleh `safe_path` yang menolak `/`, `$HOME`, dan folder sistem. Cache browser tidak dipilih secara bawaan.
+Ya. fisio hanya menyentuh lokasi cache yang terdefinisi jelas (lihat `fisio clean --list`), selalu menampilkan pratinjau, dan meminta konfirmasi. Penghapusan dijaga oleh `safe_path` yang menolak `/`, `$HOME`, dan folder sistem. Cache browser tidak dipilih secara bawaan.
 </details>
 
 <details>
@@ -226,13 +247,13 @@ Proses itu milik pengguna lain atau sistem (mis. `sshd`). Linux hanya mengizinka
 </details>
 
 <details>
-<summary><b>Apakah <code>fisio sehat</code> masih bisa dipakai?</b></summary>
+<summary><b>Apakah <code>fisio cek</code> atau <code>fisio sehat</code> masih bisa dipakai?</b></summary>
 
-Bisa. Sejak 1.1.0 namanya `fisio cek`, tapi `sehat` dan `health` tetap berjalan sebagai alias, jadi status bar dan alias lama tidak perlu diubah.
+Tidak. Perintah dan opsi kini berbahasa Inggris dan alias Indonesia lama sudah dihapus. Ganti `fisio cek`/`sehat` dengan `fisio check` (alias `health`) dan `--ringkas` dengan `--brief`, misalnya di konfigurasi status bar. Daftar lengkapnya ada di [CHANGELOG](CHANGELOG.md).
 </details>
 
 <details>
-<summary><b>Kenapa baterai tertulis "charger terpasang · penuh" padahal belum 100%?</b></summary>
+<summary><b>Kenapa baterai tertulis "charger connected · full" padahal belum 100%?</b></summary>
 
 Banyak laptop berhenti mengisi saat baterai hampir penuh (atau mencapai batas pengisian) agar baterai lebih awet. Linux melaporkannya sebagai "Not charging". fisio memeriksa charger juga, jadi kamu tahu laptop sedang dicolok dan pengisian sengaja ditahan.
 </details>
@@ -244,9 +265,9 @@ Belum. fisio membaca `/proc` dan `/sys` langsung, sehingga hanya berjalan di Lin
 </details>
 
 <details>
-<summary><b>Bagaimana membatalkan <code>fisio rapikan</code>?</b></summary>
+<summary><b>Bagaimana membatalkan <code>fisio tidy</code>?</b></summary>
 
-Jalankan `fisio rapikan --batal`. Setiap perapian dicatat di `~/.local/state/fisio/rapikan/`.
+Jalankan `fisio tidy --undo`. Setiap perapian dicatat di `~/.local/state/fisio/rapikan/`.
 </details>
 
 ## Kontribusi

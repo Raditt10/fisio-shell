@@ -1,53 +1,53 @@
 # shellcheck shell=bash
-# fisio proyek — temukan & lompat ke folder proyek.
+# fisio project — find & jump to project folders.
 
-fisio::proyek::help() {
+fisio::project::help() {
   cat <<EOF
-${C_BOLD}fisio proyek${C_RESET} — cari dan lompat ke folder proyek
+${C_BOLD}fisio project${C_RESET} — find and jump to project folders
 
-fisio memindai folder di FISIO_PROJECT_DIRS untuk mencari repositori git dan
-proyek (package.json, go.mod, Cargo.toml, pyproject.toml, composer.json, …).
-Proyek yang baru kamu buka muncul paling atas (★).
+fisio scans the folders in FISIO_PROJECT_DIRS for git repositories and
+projects (package.json, go.mod, Cargo.toml, pyproject.toml, composer.json, …).
+Projects you opened recently are listed first (★).
 
-${C_BOLD}PENGGUNAAN${C_RESET}
-  fisio proyek [KATA] [opsi]
-  fp [KATA]                     ${C_GRAY}# dengan integrasi shell: langsung cd${C_RESET}
+${C_BOLD}USAGE${C_RESET}
+  fisio project [WORD] [options]
+  fp [WORD]                     ${C_GRAY}# with shell integration: cd right away${C_RESET}
 
-${C_BOLD}OPSI${C_RESET}
-  -o, --buka, --open       Buka proyek terpilih di editor (FISIO_EDITOR / \$EDITOR / code)
-  -p, --cetak, --print     Cetak path proyek saja (dipakai oleh fungsi fp)
-  -l, --daftar, --list     Tampilkan semua proyek dalam tabel
-  -r, --segarkan           Pindai ulang (abaikan cache 10 menit)
-  -h, --help               Tampilkan bantuan ini
+${C_BOLD}OPTIONS${C_RESET}
+  -o, --open               Open the chosen project in an editor (FISIO_EDITOR / \$EDITOR / code)
+  -p, --print              Print the project path only (used by the fp function)
+  -l, --list               List all projects in a table
+  -r, --refresh            Rescan (ignore the 10-minute cache)
+  -h, --help               Show this help
 
-${C_BOLD}INTEGRASI SHELL${C_RESET}
-  Proses anak tidak bisa mengubah folder shell induk. Tambahkan baris ini ke
-  ~/.zshrc atau ~/.bashrc agar perintah ${C_BOLD}fp${C_RESET} bisa langsung cd:
+${C_BOLD}SHELL INTEGRATION${C_RESET}
+  A child process can't change its parent shell's folder. Add this line to
+  ~/.zshrc or ~/.bashrc so ${C_BOLD}fp${C_RESET} can cd directly:
 
-    eval "\$(fisio init zsh)"     ${C_GRAY}# atau: fisio init bash${C_RESET}
+    eval "\$(fisio init zsh)"     ${C_GRAY}# or: fisio init bash${C_RESET}
 
-  Tanpa integrasi, fisio membuka shell baru di folder proyek (ketik exit untuk kembali).
+  Without it, fisio opens a new shell in the project folder (type exit to return).
 
-${C_BOLD}CONTOH${C_RESET}
-  fp                       ${C_GRAY}# pilih proyek, lalu cd${C_RESET}
-  fp api                   ${C_GRAY}# saring berdasarkan nama; jika hanya satu, langsung cd${C_RESET}
-  fisio proyek web --buka  ${C_GRAY}# buka proyek "web" di editor${C_RESET}
+${C_BOLD}EXAMPLES${C_RESET}
+  fp                       ${C_GRAY}# pick a project, then cd${C_RESET}
+  fp api                   ${C_GRAY}# filter by name; if only one matches, cd right away${C_RESET}
+  fisio project web --open ${C_GRAY}# open the "web" project in your editor${C_RESET}
 EOF
 }
 
-FISIO_PROYEK_MARKERS=(
+FISIO_PROJECT_MARKERS=(
   package.json go.mod Cargo.toml pyproject.toml requirements.txt setup.py composer.json
   pom.xml build.gradle build.gradle.kts Gemfile pubspec.yaml deno.json CMakeLists.txt
   mix.exs Makefile docker-compose.yml compose.yaml
 )
 
-# Pindai dan cetak daftar path proyek (satu per baris), tanpa duplikat/sarang.
-fisio::proyek::scan() {
+# Scan and print project paths (one per line), without duplicates or nesting.
+fisio::project::scan() {
   local -a roots=() d name_expr=()
   for d in "${FISIO_PROJECT_DIRS[@]}"; do [[ -d "$d" ]] && roots+=("${d%/}"); done
   (( ${#roots[@]} )) || return 0
   local m first=1
-  for m in "${FISIO_PROYEK_MARKERS[@]}"; do
+  for m in "${FISIO_PROJECT_MARKERS[@]}"; do
     (( first )) || name_expr+=(-o)
     name_expr+=(-name "$m")
     first=0
@@ -72,29 +72,34 @@ fisio::proyek::scan() {
       }' |
     sort |
     awk '
-      # buang folder yang bersarang di dalam proyek lain
+      # drop folders nested inside another project
       { if (last != "" && index($0, last "/") == 1) next; print; last = $0 }'
 }
 
-fisio::proyek::_cache_file() {
+fisio::project::_cache_file() {
   local key
   key=$(printf '%s\n' "$FISIO_PROJECT_DEPTH" "${FISIO_PROJECT_DIRS[@]}" | cksum | cut -d' ' -f1)
-  echo "$FISIO_CACHE_DIR/proyek-$key.list"
+  echo "$FISIO_CACHE_DIR/project-$key.list"
 }
-fisio::proyek::_recent_file() { echo "$FISIO_STATE_DIR/proyek-terakhir"; }
+fisio::project::_recent_file() {
+  # Carry over the recent list from the pre-English file name.
+  [[ -f "$FISIO_STATE_DIR/proyek-terakhir" && ! -e "$FISIO_STATE_DIR/project-recent" ]] &&
+    mv -- "$FISIO_STATE_DIR/proyek-terakhir" "$FISIO_STATE_DIR/project-recent"
+  echo "$FISIO_STATE_DIR/project-recent"
+}
 
-fisio::proyek::list_cached() {
+fisio::project::list_cached() {
   local refresh=${1:-0} cache age now
-  cache=$(fisio::proyek::_cache_file)
+  cache=$(fisio::project::_cache_file)
   if (( ! refresh )) && [[ -s "$cache" ]]; then
     now=$(date +%s)
     age=$(( now - $(stat -c %Y "$cache" 2>/dev/null || echo 0) ))
     if (( age < 600 )); then cat "$cache"; return; fi
   fi
-  fisio::proyek::scan | tee "$cache.tmp" && mv -f "$cache.tmp" "$cache"
+  fisio::project::scan | tee "$cache.tmp" && mv -f "$cache.tmp" "$cache"
 }
 
-fisio::proyek::type() {
+fisio::project::type() {
   local p=$1
   [[ -f "$p/package.json" ]] && { [[ -f "$p/deno.json" ]] && echo Deno || echo Node; return; }
   [[ -f "$p/go.mod" ]] && { echo Go; return; }
@@ -112,14 +117,14 @@ fisio::proyek::type() {
   echo Git
 }
 
-fisio::proyek::branch() {
+fisio::project::branch() {
   local head
   [[ -f "$1/.git/HEAD" ]] || return 0
   head=$(<"$1/.git/HEAD")
   if [[ "$head" == "ref: refs/heads/"* ]]; then echo "${head#ref: refs/heads/}"; else echo "${head:0:7}"; fi
 }
 
-fisio::proyek::type_color() {
+fisio::project::type_color() {
   case "$1" in
     Node | Deno) printf '%s' "$C_GREEN" ;;
     Go) printf '%s' "$C_TEAL" ;;
@@ -132,20 +137,20 @@ fisio::proyek::type_color() {
   esac
 }
 
-fisio::proyek::remember() {
+fisio::project::remember() {
   local f p=$1
-  f=$(fisio::proyek::_recent_file)
+  f=$(fisio::project::_recent_file)
   mkdir -p "$(dirname "$f")"
   { printf '%s\t%s\n' "$(date +%s)" "$p"; cat "$f" 2>/dev/null; } |
     awk -F'\t' '!seen[$2]++' | head -n 50 >"$f.tmp"
   mv -f "$f.tmp" "$f"
 }
 
-# Urutkan: yang baru dibuka dulu, lalu alfabetis berdasarkan nama folder.
-fisio::proyek::sorted() {
+# Sort: recently opened first, then alphabetically by folder name.
+fisio::project::sorted() {
   local refresh=$1 recent
-  recent=$(fisio::proyek::_recent_file)
-  fisio::proyek::list_cached "$refresh" |
+  recent=$(fisio::project::_recent_file)
+  fisio::project::list_cached "$refresh" |
     awk -F'\t' -v rf="$recent" '
       BEGIN { while ((getline l < rf) > 0) { split(l, a, "\t"); if (!(a[2] in rank)) rank[a[2]] = ++n } }
       {
@@ -155,36 +160,36 @@ fisio::proyek::sorted() {
       }' | sort -t$'\t' -k1,1 -k2,2n -k3,3 | cut -f4 | awk 'NF'
 }
 
-# Baris tampilan: "★ nama   Tipe · cabang   ~/path<TAB>path"
-fisio::proyek::rows() {
+# Display row: "★ name   Type · branch   ~/path<TAB>path"
+fisio::project::rows() {
   local refresh=$1 query=${2:-} p name type branch star rel tc recent_set
-  recent_set=$(cut -f2 "$(fisio::proyek::_recent_file)" 2>/dev/null | head -n 10)
+  recent_set=$(cut -f2 "$(fisio::project::_recent_file)" 2>/dev/null | head -n 10)
   while IFS= read -r p; do
     [[ -d "$p" ]] || continue
     name=${p##*/}
     if [[ -n "$query" ]]; then
       [[ "${p,,}" == *"${query,,}"* ]] || continue
     fi
-    type=$(fisio::proyek::type "$p")
-    branch=$(fisio::proyek::branch "$p")
+    type=$(fisio::project::type "$p")
+    branch=$(fisio::project::branch "$p")
     star=" "
     grep -qxF -- "$p" <<<"$recent_set" && star="${C_YELLOW}★${C_RESET}"
     rel=${p/#$HOME/\~}
-    tc=$(fisio::proyek::type_color "$type")
+    tc=$(fisio::project::type_color "$type")
     (( ${#name} > 26 )) && name="${name:0:25}…"
     (( ${#branch} > 13 )) && branch="${branch:0:12}…"
     printf '%s %s%-26s%s %s%-8s%s %s%-14s%s %s%s%s\t%s\n' "$star" "$C_BOLD" "$name" "$C_RESET" \
       "$tc" "$type" "$C_RESET" "$C_GRAY" "${branch:+ $branch}" "$C_RESET" "$C_DIM" "$rel" "$C_RESET" "$p"
-  done < <(fisio::proyek::sorted "$refresh")
+  done < <(fisio::project::sorted "$refresh")
 }
 
-fisio::proyek::open_editor() {
+fisio::project::open_editor() {
   local p=$1 ed=${FISIO_EDITOR:-}
   if [[ -z "$ed" ]]; then
     for ed in code codium cursor zed subl nvim vim nano; do fisio::has "$ed" && break; done
   fi
-  fisio::has "${ed%% *}" || fisio::die "Editor tidak ditemukan. Tambahkan FISIO_EDITOR=code ke ${FISIO_CONFIG_FILE/#$HOME/\~}"
-  fisio::ok "Membuka ${p/#$HOME/\~} di ${ed%% *}"
+  fisio::has "${ed%% *}" || fisio::die "No editor found. Add FISIO_EDITOR=code to ${FISIO_CONFIG_FILE/#$HOME/\~}"
+  fisio::ok "Opening ${p/#$HOME/\~} in ${ed%% *}"
   case "${ed%% *}" in
     vim | nvim | vi | nano | micro | hx | helix | emacs)
       (cd "$p" && $ed .) ;;
@@ -194,43 +199,43 @@ fisio::proyek::open_editor() {
   esac
 }
 
-fisio::proyek::table() {
+fisio::project::table() {
   local refresh=$1 query=$2 line count=0
   local -a rows=()
-  mapfile -t rows < <(fisio::proyek::rows "$refresh" "$query")
+  mapfile -t rows < <(fisio::project::rows "$refresh" "$query")
   count=${#rows[@]}
-  fisio::ui::header "proyek" "$count proyek ditemukan"
+  fisio::ui::header "project" "$count projects found"
   for line in "${rows[@]}"; do printf '  %s\n' "${line%%$'\t'*}"; done
   echo
-  (( count )) || fisio::hint "Tidak ada proyek. Atur letak folder proyek: fisio config proyek"
-  fisio::hint "Folder yang dipindai: ${FISIO_PROJECT_DIRS[*]/#$HOME/\~}"
+  (( count )) || fisio::hint "No projects. Set your project folders: fisio config project"
+  fisio::hint "Scanned folders: ${FISIO_PROJECT_DIRS[*]/#$HOME/\~}"
   echo
 }
 
-fisio::cmd::proyek() {
+fisio::cmd::project() {
   local action=auto refresh=0 query=""
   while (( $# )); do
     case "$1" in
-      -o | --buka | --open) action=open ;;
-      -p | --cetak | --print) action=print ;;
-      -l | --daftar | --list) action=list ;;
-      -r | --segarkan | --refresh) refresh=1 ;;
-      -h | --help) fisio::proyek::help; return ;;
-      -*) fisio::die "Opsi tidak dikenal: $1 (lihat 'fisio proyek --help')" ;;
+      -o | --open) action=open ;;
+      -p | --print) action=print ;;
+      -l | --list) action=list ;;
+      -r | --refresh) refresh=1 ;;
+      -h | --help) fisio::project::help; return ;;
+      -*) fisio::die "Unknown option: $1 (see 'fisio project --help')" ;;
       *) query=${query:+$query }$1 ;;
     esac
     shift
   done
 
-  if [[ "$action" == list ]]; then fisio::proyek::table "$refresh" "$query"; return; fi
+  if [[ "$action" == list ]]; then fisio::project::table "$refresh" "$query"; return; fi
 
   local -a rows=()
-  mapfile -t rows < <(fisio::proyek::rows "$refresh" "$query")
+  mapfile -t rows < <(fisio::project::rows "$refresh" "$query")
   if (( ${#rows[@]} == 0 )); then
-    if [[ -n "$query" ]]; then fisio::error "Tidak ada proyek yang cocok dengan '$query'."
-    else fisio::error "Tidak ada proyek ditemukan di: ${FISIO_PROJECT_DIRS[*]/#$HOME/\~}"
+    if [[ -n "$query" ]]; then fisio::error "No projects match '$query'."
+    else fisio::error "No projects found in: ${FISIO_PROJECT_DIRS[*]/#$HOME/\~}"
     fi
-    fisio::hint "Atur letak folder proyek: fisio config proyek"
+    fisio::hint "Set your project folders: fisio config project"
     return 1
   fi
 
@@ -238,28 +243,28 @@ fisio::cmd::proyek() {
   if (( ${#rows[@]} == 1 )) && [[ -n "$query" ]]; then
     pick=${rows[0]#*$'\t'}
   else
-    fisio::is_tty || [[ -t 2 ]] || fisio::die "Butuh terminal interaktif untuk memilih proyek."
-    # Tanpa fzf: saring dulu bila daftarnya panjang
+    fisio::is_tty || [[ -t 2 ]] || fisio::die "An interactive terminal is needed to pick a project."
+    # Without fzf: filter first when the list is long
     if ! fisio::has fzf && (( ${#rows[@]} > 30 )) && [[ -z "$query" ]]; then
       local q
-      printf '  %s?%s Ada %d proyek. Ketik kata kunci untuk menyaring (Enter = tampilkan semua): ' \
+      printf '  %s?%s %d projects. Type a keyword to filter (Enter = show all): ' \
         "$C_MAGENTA" "$C_RESET" "${#rows[@]}" >&2
       read -r q </dev/tty || q=""
-      [[ -n "$q" ]] && mapfile -t rows < <(fisio::proyek::rows 0 "$q")
+      [[ -n "$q" ]] && mapfile -t rows < <(fisio::project::rows 0 "$q")
     fi
     local preview="git -C {2} log --oneline --color=always -8 2>/dev/null; echo; ls -A --color=always {2}"
-    pick=$(fisio::ui::choose "Proyek" --preview "$preview" --query "" -- "${rows[@]}") || return 130
+    pick=$(fisio::ui::choose "Project" --preview "$preview" --query "" -- "${rows[@]}") || return 130
   fi
   [[ -n "$pick" && -d "$pick" ]] || return 1
-  fisio::proyek::remember "$pick"
+  fisio::project::remember "$pick"
 
   case "$action" in
     print) printf '%s\n' "$pick" ;;
-    open) fisio::proyek::open_editor "$pick" ;;
+    open) fisio::project::open_editor "$pick" ;;
     auto)
       if [[ -t 1 ]]; then
-        fisio::ok "Masuk ke ${pick/#$HOME/\~}  ${C_GRAY}(ketik exit untuk kembali)${C_RESET}"
-        fisio::hint "Tip: tambahkan  eval \"\$(fisio init ${SHELL##*/})\"  ke rc shell agar 'fp' langsung cd"
+        fisio::ok "Entering ${pick/#$HOME/\~}  ${C_GRAY}(type exit to return)${C_RESET}"
+        fisio::hint "Tip: add  eval \"\$(fisio init ${SHELL##*/})\"  to your shell rc so 'fp' can cd directly"
         cd "$pick" && exec "${SHELL:-bash}"
       else
         printf '%s\n' "$pick"

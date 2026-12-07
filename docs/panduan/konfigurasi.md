@@ -5,11 +5,11 @@
 Tidak perlu menyunting file. Cukup sebutkan di mana proyek kamu berada:
 
 ```bash
-fisio config proyek                              # tanya-jawab, Tab untuk melengkapi folder
-fisio config proyek ~/kode /media/data/proyek    # atau langsung dari shell
+fisio config project                              # tanya-jawab, Tab untuk melengkapi folder
+fisio config project ~/kode /media/data/proyek    # atau langsung dari shell
 ```
 
-fisio memeriksa setiap folder (yang tidak ada ditolak), menyimpannya, lalu langsung memindai dan menampilkan jumlah proyek yang ditemukan. `fisio config edit` sama dengan `fisio config proyek`.
+fisio memeriksa setiap folder (yang tidak ada ditolak), menyimpannya, lalu langsung memindai dan menampilkan jumlah proyek yang ditemukan. `fisio config edit` sama dengan `fisio config project`.
 
 ## File konfigurasi
 
@@ -24,13 +24,13 @@ fisio config path   # cetak lokasi file
 Setiap variabel juga bisa diatur sebagai **variabel lingkungan** untuk satu kali jalan:
 
 ```bash
-FISIO_WARN_MEM=95 fisio cek
-FISIO_PROJECT_DIRS="$HOME/kode:/media/data/proyek" fisio proyek --daftar   # pisahkan dengan ':'
+FISIO_WARN_MEM=95 fisio check
+FISIO_PROJECT_DIRS="$HOME/kode:/media/data/proyek" fisio project --list   # pisahkan dengan ':'
 ```
 
 ## Referensi
 
-### cek
+### check
 
 | Variabel | Bawaan | Arti |
 |---|---|---|
@@ -41,28 +41,28 @@ FISIO_PROJECT_DIRS="$HOME/kode:/media/data/proyek" fisio proyek --daftar   # pis
 | `FISIO_WARN_TEMP` | `80` | Ambang peringatan suhu CPU (°C) |
 | `FISIO_WARN_BATTERY` | `20` | Peringatan baterai rendah (%) |
 
-### bersih
+### clean
 
 | Variabel | Bawaan | Arti |
 |---|---|---|
 | `FISIO_JOURNAL_KEEP` | `7d` | Log journal yang disisakan (format `--vacuum-time`) |
 | `FISIO_NODE_MODULES_DAYS` | `30` | Umur minimum `node_modules` yang dianggap terlupa |
 
-### proyek
+### project
 
 | Variabel | Bawaan | Arti |
 |---|---|---|
 | `FISIO_PROJECT_DIRS` | `~/projects ~/Projects ~/code ~/dev ~/src ~/work ~/Documents ~/Desktop ~/go/src` | Folder yang dipindai (array bash, atau string dipisah `:`) |
 | `FISIO_PROJECT_DEPTH` | `4` | Kedalaman pemindaian |
-| `FISIO_EDITOR` | `$VISUAL`/`$EDITOR` | Editor untuk `--buka` |
+| `FISIO_EDITOR` | `$VISUAL`/`$EDITOR` | Editor untuk `--open` |
 
-### rapikan
+### tidy
 
 | Variabel | Bawaan | Arti |
 |---|---|---|
 | `FISIO_DOWNLOADS_DIR` | `xdg-user-dir DOWNLOAD` atau `~/Downloads` | Folder yang dirapikan |
 | `FISIO_TIDY_MIN_AGE_MIN` | `2` | Lewati file yang lebih muda dari N menit |
-| `FISIO_TIDY_OLD_DAYS` | `30` | Bawaan untuk `--lama` |
+| `FISIO_TIDY_OLD_DAYS` | `30` | Bawaan untuk `--old` |
 
 ### Tampilan & lokasi
 

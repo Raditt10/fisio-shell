@@ -1,70 +1,80 @@
 #compdef fisio
-# Pelengkapan zsh untuk fisio
-# Pasang: salin ke folder di $fpath  (atau lewat: eval "$(fisio init zsh)")
+# zsh completion for fisio
+# Install: copy into a folder on $fpath  (or via: eval "$(fisio init zsh)")
 local -a commands
 commands=(
-  'cek:periksa kesehatan sistem & proses'
-  'bersih:bersihkan file sampah'
-  'port:lihat & hentikan proses pada port'
-  'proyek:cari & lompat ke folder proyek'
-  'rapikan:rapikan folder Downloads'
-  'doctor:periksa dependensi & pemasangan'
-  'config:lihat atau ubah konfigurasi'
-  'init:cetak integrasi shell'
-  'version:tampilkan versi'
-  'help:tampilkan bantuan'
+  'check:check system health & processes'
+  'clean:clean up junk files'
+  'port:see & stop processes on ports'
+  'project:find & jump to project folders'
+  'tidy:tidy up the Downloads folder'
+  'install:install apps from downloads'
+  'doctor:check dependencies & installation'
+  'config:show or change configuration'
+  'init:print shell integration'
+  'menu:open the interactive menu'
+  'version:show version'
+  'help:show help'
 )
 
 if (( CURRENT == 2 )); then
-  _describe -t commands 'perintah fisio' commands
-  _arguments '(-y --yes)'{-y,--yes}'[jawab ya untuk semua]' '--no-color[matikan warna]'
+  _describe -t commands 'fisio command' commands
+  _arguments '(-y --yes)'{-y,--yes}'[answer yes to everything]' '--no-color[disable colors]' '--color[force colors]'
   return
 fi
 
 case $words[2] in
-  cek|check|sehat|health)
+  check|health|h)
     _arguments \
-      '(-w --pantau)'{-w,--pantau}'[perbarui terus]:detik:' \
-      '(-r --ringkas)'{-r,--ringkas}'[satu baris ringkas]' \
-      '(-j --json)'{-j,--json}'[keluaran JSON]' \
-      '(-n --top)'{-n,--top}'[jumlah aplikasi]:jumlah:' \
-      '(-p --proses)'{-p,--proses}'[semua proses]' \
-      '(-k --matikan)'{-k,--matikan}'[hentikan proses]' \
-      '(-f --paksa)'{-f,--paksa}'[pakai SIGKILL]' \
-      '*:PID atau nama:' ;;
-  bersih|clean)
+      '(-w --watch)'{-w,--watch}'[keep refreshing]:seconds:' \
+      '(-b --brief)'{-b,--brief}'[one-line summary]' \
+      '(-j --json)'{-j,--json}'[JSON output]' \
+      '(-n --top)'{-n,--top}'[number of apps]:count:' \
+      '(-p --processes)'{-p,--processes}'[all processes]' \
+      '(-k --kill)'{-k,--kill}'[stop processes]' \
+      '(-f --force)'{-f,--force}'[use SIGKILL]' \
+      '*:PID or name:' ;;
+  clean|c)
     local targets='(trash thumbnails devcache apt journal snap docker node_modules brew browser)'
     _arguments \
-      '(-n --uji)'{-n,--uji}'[hanya pindai]' \
-      '(-a --semua)'{-a,--semua}'[sertakan target opsional]' \
-      '(-o --hanya)'{-o,--hanya}"[hanya target]:target:$targets" \
-      '(-s --lewati)'{-s,--lewati}"[lewati target]:target:$targets" \
-      '(-l --daftar)'{-l,--daftar}'[daftar target]' \
-      '(-v --detail)'{-v,--detail}'[tampilkan rincian]' ;;
-  port|ports)
+      '(-n --dry-run)'{-n,--dry-run}'[scan only]' \
+      '(-y --yes)'{-y,--yes}'[clean default targets without asking]' \
+      '(-a --all)'{-a,--all}'[include optional targets]' \
+      '(-o --only)'{-o,--only}"[only these targets]:target:$targets" \
+      '(-s --skip)'{-s,--skip}"[skip these targets]:target:$targets" \
+      '(-l --list)'{-l,--list}'[list targets]' \
+      '(-v --verbose)'{-v,--verbose}'[show details]' ;;
+  port|ports|p)
     _arguments \
-      '(-k --matikan)'{-k,--matikan}'[hentikan proses]' \
-      '(-f --paksa)'{-f,--paksa}'[pakai SIGKILL]' \
-      '(-u --udp)'{-u,--udp}'[sertakan UDP]' \
-      '(-b --bebas)'{-b,--bebas}'[cari port bebas]' \
+      '(-k --kill)'{-k,--kill}'[stop processes]' \
+      '(-f --force)'{-f,--force}'[use SIGKILL]' \
+      '(-u --udp)'{-u,--udp}'[include UDP]' \
+      '(-b --free)'{-b,--free}'[find a free port]' \
       '*:port:' ;;
-  proyek|project)
+  project|pr)
     _arguments \
-      '(-o --buka)'{-o,--buka}'[buka di editor]' \
-      '(-p --cetak)'{-p,--cetak}'[cetak path]' \
-      '(-l --daftar)'{-l,--daftar}'[tabel semua proyek]' \
-      '(-r --segarkan)'{-r,--segarkan}'[pindai ulang]' \
-      '*:kata kunci:' ;;
-  rapikan|tidy)
+      '(-o --open)'{-o,--open}'[open in editor]' \
+      '(-p --print)'{-p,--print}'[print path]' \
+      '(-l --list)'{-l,--list}'[table of all projects]' \
+      '(-r --refresh)'{-r,--refresh}'[rescan]' \
+      '*:keyword:' ;;
+  tidy|r)
     _arguments \
-      '(-n --uji)'{-n,--uji}'[tampilkan rencana saja]' \
-      '(-d --folder)'{-d,--folder}'[folder]:folder:_directories' \
-      '(-u --batal)'{-u,--batal}'[batalkan perapian terakhir]' \
-      '--lama[buang file lama]:hari:' \
-      '--jadwal[rapikan otomatis]:aksi:(pasang hapus status)' \
-      '(-v --detail)'{-v,--detail}'[tampilkan semua file]' ;;
+      '(-n --dry-run)'{-n,--dry-run}'[show the plan only]' \
+      '(-y --yes)'{-y,--yes}'[tidy without asking]' \
+      '(-d --dir)'{-d,--dir}'[folder]:folder:_directories' \
+      '(-u --undo)'{-u,--undo}'[undo the last tidy]' \
+      '--old[trash old files]:days:' \
+      '--schedule[tidy automatically]:action:(install remove status)' \
+      '(-v --verbose)'{-v,--verbose}'[show every file]' ;;
+  install|i)
+    _arguments \
+      '(-l --list)'{-l,--list}'[list installers]' \
+      '(-n --dry-run)'{-n,--dry-run}'[show commands only]' \
+      '(-y --yes)'{-y,--yes}'[install without asking]' \
+      '*:installer:_files -g "*.(deb|rpm|pkg.tar.zst|pkg.tar.xz|AppImage|appimage|flatpak|flatpakref|snap)(-.)"' ;;
   config)
-    if (( CURRENT == 3 )); then _values 'aksi' proyek show init path
-    elif [[ $words[3] == proyek ]]; then _directories; fi ;;
+    if (( CURRENT == 3 )); then _values 'action' show project init path
+    elif [[ $words[3] == (project|edit) ]]; then _directories; fi ;;
   init) _values 'shell' bash zsh ;;
 esac

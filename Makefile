@@ -3,22 +3,22 @@ SHELL_FILES := bin/fisio lib/*.sh lib/commands/*.sh install.sh uninstall.sh test
 
 .PHONY: help install uninstall lint test check preview
 
-help: ## Tampilkan target yang tersedia
+help: ## Show available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  \033[38;5;43m%-10s\033[0m %s\n", $$1, $$2}'
 
-install: ## Pasang fisio ke $(PREFIX)
+install: ## Install fisio to $(PREFIX)
 	./install.sh --prefix "$(PREFIX)"
 
-uninstall: ## Copot fisio dari $(PREFIX)
+uninstall: ## Uninstall fisio from $(PREFIX)
 	./uninstall.sh --prefix "$(PREFIX)"
 
-lint: ## Jalankan ShellCheck
+lint: ## Run ShellCheck
 	shellcheck $(SHELL_FILES)
 
-test: ## Jalankan test suite
+test: ## Run the test suite
 	bash tests/run.sh
 
 check: lint test ## Lint + test
 
-preview: ## Buat ulang gambar pratinjau di docs/assets
+preview: ## Regenerate preview images in docs/assets
 	bash scripts/make-previews.sh

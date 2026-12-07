@@ -12,36 +12,48 @@ membuka menu interaktif. Semua aksi yang menghapus atau memindahkan file menampi
 pratinjau dan meminta konfirmasi terlebih dahulu.
 .SH PERINTAH
 .TP
-.BR cek " [" \-w " [DETIK]] [" \-r "] [" \-j "] [" \-n " N]"
+.BR check " [" \-w " [DETIK]] [" \-b "] [" \-j "] [" \-n " N]"
 Laporan CPU, RAM, swap/zram, suhu, baterai, disk, aplikasi terberat, dan saran.
-\fB\-w\fR/\fB\-\-pantau\fR memperbarui terus-menerus, \fB\-r\fR/\fB\-\-ringkas\fR mencetak satu baris,
+\fB\-w\fR/\fB\-\-watch\fR memperbarui terus-menerus, \fB\-b\fR/\fB\-\-brief\fR mencetak satu baris,
 \fB\-j\fR/\fB\-\-json\fR mencetak JSON.
-\fB\-p\fR/\fB\-\-proses\fR [NAMA] menampilkan semua proses,
-\fB\-k\fR/\fB\-\-matikan\fR PID|NAMA... menghentikan proses (\fB\-f\fR untuk SIGKILL).
+\fB\-p\fR/\fB\-\-processes\fR [NAMA] menampilkan semua proses,
+\fB\-k\fR/\fB\-\-kill\fR PID|NAMA... menghentikan proses (\fB\-f\fR untuk SIGKILL).
 .TP
-.BR bersih " [" \-n "] [" \-a "] [" \-o " ID,...] [" \-s " ID,...] [" \-l "] [" \-v ]
+.BR clean " [" \-n "] [" \-a "] [" \-o " ID,...] [" \-s " ID,...] [" \-l "] [" \-v ]
 Pindai dan bersihkan Tong Sampah, thumbnail, cache developer, APT, journal, snap lama,
 Docker, node_modules lama, Homebrew, dan (opsional) cache browser.
-\fB\-n\fR/\fB\-\-uji\fR hanya memindai.
+\fB\-n\fR/\fB\-\-dry\-run\fR hanya memindai.
 .TP
 .BR port " [PORT...|NAMA] [" \-k "] [" \-f "] [" \-u "] [" \-b " [MULAI]]"
 Daftar port yang mendengarkan, detail proses pada PORT, atau saring berdasarkan NAMA.
-\fB\-k\fR/\fB\-\-matikan\fR menghentikan proses (SIGTERM, lalu SIGKILL bila perlu).
-\fB\-b\fR/\fB\-\-bebas\fR mencetak port bebas pertama.
+\fB\-k\fR/\fB\-\-kill\fR menghentikan proses (SIGTERM, lalu SIGKILL bila perlu).
+\fB\-b\fR/\fB\-\-free\fR mencetak port bebas pertama.
 .TP
-.BR proyek " [KATA] [" \-o "] [" \-p "] [" \-l "] [" \-r ]
+.BR project " [KATA] [" \-o "] [" \-p "] [" \-l "] [" \-r ]
 Cari folder proyek di \fBFISIO_PROJECT_DIRS\fR dan pilih salah satunya.
-\fB\-o\fR/\fB\-\-buka\fR membuka di editor, \fB\-p\fR/\fB\-\-cetak\fR mencetak path.
+\fB\-o\fR/\fB\-\-open\fR membuka di editor, \fB\-p\fR/\fB\-\-print\fR mencetak path.
 Dengan integrasi shell, fungsi \fBfp\fR langsung berpindah folder.
 .TP
-.BR rapikan " [" \-n "] [" \-d " DIR] [" \-u "] [" \-\-lama " [HARI]] [" \-\-jadwal " pasang|hapus|status]"
-Pindahkan file di folder Downloads ke subfolder per jenis. \fB\-u\fR/\fB\-\-batal\fR
-mengembalikan perapian terakhir. \fB\-\-lama\fR membuang file lama ke Tong Sampah.
+.BR tidy " [" \-n "] [" \-d " DIR] [" \-u "] [" \-\-old " [HARI]] [" \-\-schedule " install|remove|status]"
+Pindahkan file di folder Downloads ke subfolder per jenis. \fB\-u\fR/\fB\-\-undo\fR
+mengembalikan perapian terakhir. \fB\-\-old\fR membuang file lama ke Tong Sampah.
+.TP
+.BR install " [FILE...] [" \-l "] [" \-n ]
+Pasang installer dari folder Downloads: .deb (apt), .rpm (dnf/zypper/alien),
+.pkg.tar.zst (pacman), .flatpakref/.flatpak (flatpak), .snap (snap). AppImage
+dipindah ke \fBFISIO_APPIMAGE_DIR\fR dan diberi entri menu aplikasi.
+\fB\-l\fR/\fB\-\-list\fR hanya menampilkan daftar.
 .TP
 .B doctor
 Periksa dependensi dan pemasangan.
 .TP
-.BR config " [show|proyek [FOLDER...]|init|path]"
+.B menu
+Buka menu interaktif (sama dengan menjalankan \fBfisio\fR tanpa argumen).
+.TP
+.B version
+Tampilkan versi.
+.TP
+.BR config " [show|project [FOLDER...]|init|path]"
 Kelola konfigurasi.
 .TP
 .BR init " bash|zsh"
@@ -55,6 +67,9 @@ Jawab "ya" untuk semua konfirmasi.
 .B \-\-no\-color
 Matikan warna. Variabel \fBNO_COLOR\fR juga dihormati.
 .TP
+.B \-\-color
+Paksa warna, mis. saat keluaran disalurkan ke \fBless \-R\fR.
+.TP
 .BR \-h ", " \-\-help
 Tampilkan bantuan.
 .TP
@@ -63,13 +78,16 @@ Tampilkan versi.
 .SH LINGKUNGAN
 .TP
 .B FISIO_PROJECT_DIRS
-Folder yang dipindai \fBproyek\fR (dipisah titik dua).
+Folder yang dipindai \fBproject\fR (dipisah titik dua).
 .TP
 .B FISIO_DOWNLOADS_DIR
-Folder yang dirapikan.
+Folder yang dirapikan dan tempat \fBinstall\fR mencari installer.
+.TP
+.B FISIO_APPIMAGE_DIR
+Tempat AppImage disimpan (bawaan ~/Applications).
 .TP
 .BR FISIO_WARN_MEM ", " FISIO_WARN_DISK ", " FISIO_WARN_TEMP " ..."
-Ambang peringatan \fBcek\fR.
+Ambang peringatan \fBcheck\fR.
 .TP
 .B FISIO_COLOR
 \fBauto\fR, \fBalways\fR, atau \fBnever\fR.
@@ -79,7 +97,7 @@ Ambang peringatan \fBcek\fR.
 Konfigurasi pengguna (skrip bash).
 .TP
 .I ~/.local/state/fisio/
-Riwayat proyek dan log perapian (untuk \fB\-\-batal\fR).
+Riwayat proyek dan log perapian (untuk \fB\-\-undo\fR).
 .TP
 .I ~/.cache/fisio/
 Cache daftar proyek.
@@ -87,11 +105,11 @@ Cache daftar proyek.
 0 berhasil, 1 gagal, 2 penggunaan salah, 130 dibatalkan.
 .SH CONTOH
 .nf
-fisio cek \-\-pantau 1
-fisio bersih \-\-uji \-\-detail
-fisio port 3000 \-\-matikan
+fisio check \-\-watch 1
+fisio clean \-\-dry\-run \-\-verbose
+fisio port 3000 \-\-kill
 fp api
-fisio rapikan \-\-batal
+fisio tidy \-\-undo
 .fi
 .SH LIHAT JUGA
 .BR top (1),

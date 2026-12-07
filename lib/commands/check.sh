@@ -1,59 +1,59 @@
 # shellcheck shell=bash
-# fisio cek — pemantau kesehatan sistem, daftar proses, dan penghenti proses.
+# fisio check — system health monitor, process list, and process killer.
 # shellcheck disable=SC2034
 
-fisio::cek::help() {
+fisio::check::help() {
   cat <<EOF
-${C_BOLD}fisio cek${C_RESET} — pemeriksaan kesehatan sistem dan proses dalam satu layar
+${C_BOLD}fisio check${C_RESET} — system and process health on one screen
 
-${C_BOLD}PENGGUNAAN${C_RESET}
-  fisio cek [opsi]
-  fisio cek --proses [NAMA]          Semua proses (atau yang cocok dengan NAMA)
-  fisio cek --matikan <PID|NAMA>...  Hentikan proses (tetap minta konfirmasi)
+${C_BOLD}USAGE${C_RESET}
+  fisio check [options]
+  fisio check --processes [NAME]       All processes (or those matching NAME)
+  fisio check --kill <PID|NAME>...     Stop processes (still asks to confirm)
 
-${C_BOLD}OPSI${C_RESET}
-  -w, --pantau [DETIK]   Perbarui terus-menerus (bawaan: 2 detik)
-  -r, --ringkas          Satu baris ringkas (cocok untuk status bar)
-  -j, --json             Keluaran JSON untuk skrip lain
-  -n, --top N            Jumlah aplikasi terberat yang ditampilkan (bawaan: 5)
-  -p, --proses           Tampilkan semua proses: PID, pengguna, memori, CPU, perintah
-  -k, --matikan, --kill  Hentikan proses berdasarkan PID atau nama persis
-  -f, --paksa, --force   Pakai SIGKILL langsung
-  -h, --help             Tampilkan bantuan ini
+${C_BOLD}OPTIONS${C_RESET}
+  -w, --watch [SEC]      Keep refreshing (default: 2 seconds)
+  -b, --brief            One short line (good for status bars)
+  -j, --json             JSON output for other scripts
+  -n, --top N            Number of heaviest apps to show (default: 5)
+  -p, --processes        Show all processes: PID, user, memory, CPU, command
+  -k, --kill             Stop processes by PID or exact name
+  -f, --force            Use SIGKILL right away
+  -h, --help             Show this help
 
-  Di terminal, ${C_BOLD}fisio cek${C_RESET} menawarkan: pilih aplikasi dengan ↑/↓ untuk melihat
-  semua prosesnya, lalu ketik PID (atau ${C_BOLD}semua${C_RESET}) untuk menghentikannya.
+  In a terminal, ${C_BOLD}fisio check${C_RESET} lets you pick an app with ↑/↓ to see all
+  its processes, then type PIDs (or ${C_BOLD}all${C_RESET}) to stop them.
 
-${C_BOLD}CONTOH${C_RESET}
-  fisio cek
-  fisio cek --pantau 1
-  fisio cek --ringkas          ${C_GRAY}# CPU 12% · RAM 63% · Disk 71% · 54°C · 87%${C_RESET}
-  fisio cek --json | jq .memory
-  fisio cek --proses brave
-  fisio cek --matikan brave    ${C_GRAY}# semua proses bernama brave${C_RESET}
-  fisio cek --matikan 4123 4188 -y
+${C_BOLD}EXAMPLES${C_RESET}
+  fisio check
+  fisio check --watch 1
+  fisio check --brief          ${C_GRAY}# CPU 12% · RAM 63% · Disk 71% · 54°C · 87%${C_RESET}
+  fisio check --json | jq .memory
+  fisio check --processes brave
+  fisio check --kill brave     ${C_GRAY}# every process named brave${C_RESET}
+  fisio check --kill 4123 4188 -y
 EOF
 }
 
 # ---------------------------------------------------------------------------
-# Pengumpulan data
+# Data collection
 # ---------------------------------------------------------------------------
 
-fisio::cek::_snapshot() {
+fisio::check::_snapshot() {
   cat /proc/uptime /proc/stat /proc/[0-9]*/stat 2>/dev/null
 }
 
-# Ambil dua cuplikan /proc, hitung CPU total dan per aplikasi.
-# Keluaran: "CPU <persen>", baris "APP\t<nama>\t<byte>\t<cpu%>\t<jumlah>",
-# dan baris "PROC\t<pid>\t<nama>\t<byte>\t<cpu%>" per proses.
-fisio::cek::_sample() {
+# Take two /proc snapshots, compute total and per-app CPU.
+# Output: "CPU <percent>", lines "APP\t<name>\t<bytes>\t<cpu%>\t<count>",
+# and one "PROC\t<pid>\t<name>\t<bytes>\t<cpu%>" line per process.
+fisio::check::_sample() {
   local interval=${1:-0.5} hz ncpu page
   hz=$(getconf CLK_TCK 2>/dev/null || echo 100)
   ncpu=$(nproc 2>/dev/null || echo 1)
   page=$(getconf PAGESIZE 2>/dev/null || echo 4096)
   {
-    fisio::cek::_snapshot; echo "@@"; sleep "$interval"; fisio::cek::_snapshot
-    # PSS membagi memori bersama secara adil antar proses (lebih akurat dari RSS)
+    fisio::check::_snapshot; echo "@@"; sleep "$interval"; fisio::check::_snapshot
+    # PSS splits shared memory fairly between processes (more accurate than RSS)
     grep -H '^Pss:' /proc/[0-9]*/smaps_rollup 2>/dev/null
   } |
     awk -v hz="$hz" -v ncpu="$ncpu" -v page="$page" '
@@ -98,7 +98,7 @@ fisio::cek::_sample() {
       }'
 }
 
-fisio::cek::_temp() {
+fisio::check::_temp() {
   local h name t best=""
   for h in /sys/class/hwmon/hwmon*; do
     [[ -r "$h/name" ]] || continue
@@ -119,9 +119,9 @@ fisio::cek::_temp() {
   [[ -n "$best" ]] && echo $(( best / 1000 ))
 }
 
-fisio::cek::_battery() {
+fisio::check::_battery() {
   local b p ac=0 ps=${FISIO_POWER_SUPPLY:-/sys/class/power_supply}
-  # Charger: adaptor (Mains) atau USB-C PD yang online.
+  # Charger: an online adapter (Mains) or USB-C PD.
   for p in "$ps"/*; do
     case "$(cat "$p/type" 2>/dev/null)" in Mains | USB*) ;; *) continue ;; esac
     [[ "$(cat "$p/online" 2>/dev/null)" == 1 ]] && { ac=1; break; }
@@ -130,22 +130,22 @@ fisio::cek::_battery() {
     [[ -r "$b/capacity" ]] || continue
     S_BAT_PCT=$(<"$b/capacity")
     case "$(cat "$b/status" 2>/dev/null)" in
-      Charging) S_BAT_STATUS="mengisi" ;;
-      Discharging) S_BAT_STATUS="memakai baterai" ;;
-      Full) S_BAT_STATUS="penuh" ;;
-      # Charger terpasang tapi firmware menahan pengisian (hampir penuh / batas pengisian).
+      Charging) S_BAT_STATUS="charging" ;;
+      Discharging) S_BAT_STATUS="on battery" ;;
+      Full) S_BAT_STATUS="full" ;;
+      # Charger connected but firmware holds charging (nearly full / charge limit).
       "Not charging")
-        if (( ! ac )); then S_BAT_STATUS="tidak mengisi"
-        elif (( S_BAT_PCT >= 95 )); then S_BAT_STATUS="penuh"
-        else S_BAT_STATUS="pengisian ditahan"; fi ;;
+        if (( ! ac )); then S_BAT_STATUS="not charging"
+        elif (( S_BAT_PCT >= 95 )); then S_BAT_STATUS="full"
+        else S_BAT_STATUS="charge held"; fi ;;
       *) S_BAT_STATUS="" ;;
     esac
-    (( ac )) && [[ "$S_BAT_STATUS" != "memakai baterai" ]] && S_BAT_STATUS="charger terpasang${S_BAT_STATUS:+ · $S_BAT_STATUS}"
+    (( ac )) && [[ "$S_BAT_STATUS" != "on battery" ]] && S_BAT_STATUS="charger connected${S_BAT_STATUS:+ · $S_BAT_STATUS}"
     return
   done
 }
 
-fisio::cek::_zram() {
+fisio::check::_zram() {
   local d orig=0 used=0 a b c
   for d in /sys/block/zram*; do
     [[ -r "$d/mm_stat" ]] || continue
@@ -156,7 +156,7 @@ fisio::cek::_zram() {
   (( used > 0 )) && S_ZRAM_RATIO=$(awk -v o="$orig" -v u="$used" 'BEGIN{printf "%.1f", o/u}')
 }
 
-fisio::cek::_oom_guard() {
+fisio::check::_oom_guard() {
   local p
   for p in earlyoom nohang systemd-oomd; do
     if pgrep -x "$p" >/dev/null 2>&1; then S_OOM_GUARD=$p; return; fi
@@ -164,7 +164,7 @@ fisio::cek::_oom_guard() {
   S_OOM_GUARD=""
 }
 
-fisio::cek::_disks() {
+fisio::check::_disks() {
   S_DISKS=()
   local line
   while IFS= read -r line; do S_DISKS+=("$line"); done < <(
@@ -181,13 +181,13 @@ fisio::cek::_disks() {
   )
 }
 
-fisio::cek::collect() {
+fisio::check::collect() {
   local top=${1:-5} key v line
   S_HOST=$(fisio::hostname)
   S_KERNEL=$(uname -sr)
   S_UPTIME=$(awk '{print int($1)}' /proc/uptime)
   S_CPU_THREADS=$(nproc 2>/dev/null || echo 1)
-  # Inti fisik = pasangan unik (physical id, core id); tanpa info itu (mis. ARM) = jumlah utas.
+  # Physical cores = unique (physical id, core id) pairs; without that info (e.g. ARM) = thread count.
   S_CPU_CORES=$(awk -F': *' '/^physical id/{p=$2} /^core id/{c[p":"$2]=1} END{print length(c)}' /proc/cpuinfo 2>/dev/null)
   (( ${S_CPU_CORES:-0} > 0 )) || S_CPU_CORES=$S_CPU_THREADS
   S_CPU_MODEL=$(awk -F': *' '/^model name/{print $2; exit}' /proc/cpuinfo 2>/dev/null)
@@ -209,16 +209,16 @@ fisio::cek::collect() {
   S_SWAP_USED=$((swap_total - swap_free))
   S_SWAP_PCT=$(fisio::percent "$S_SWAP_USED" "$S_SWAP_TOTAL")
 
-  fisio::cek::_zram
-  S_TEMP=$(fisio::cek::_temp)
+  fisio::check::_zram
+  S_TEMP=$(fisio::check::_temp)
   S_BAT_PCT="" S_BAT_STATUS=""
-  fisio::cek::_battery
-  fisio::cek::_oom_guard
-  fisio::cek::_disks
+  fisio::check::_battery
+  fisio::check::_oom_guard
+  fisio::check::_disks
 
   S_APPS=() S_CPU_PCT=0 S_TOP_CPU_APP="" S_TOP_CPU_PCT=0
   local sample apps
-  sample=$(fisio::cek::_sample "${FISIO_SAMPLE_INTERVAL:-0.5}")
+  sample=$(fisio::check::_sample "${FISIO_SAMPLE_INTERVAL:-0.5}")
   S_CPU_PCT=$(awk '/^CPU /{print $2}' <<<"$sample")
   apps=$(grep '^APP' <<<"$sample")
   while IFS=$'\t' read -r _ name mem cpu cnt; do
@@ -232,10 +232,10 @@ fisio::cek::collect() {
 }
 
 # ---------------------------------------------------------------------------
-# Saran
+# Advice
 # ---------------------------------------------------------------------------
 
-fisio::cek::advice() {
+fisio::check::advice() {
   S_ADVICE=()
   local top_name="" top_mem=0 d mnt pct
   if (( ${#S_APPS[@]} > 0 )); then
@@ -243,82 +243,82 @@ fisio::cek::advice() {
   fi
 
   if (( S_CPU_PCT >= FISIO_WARN_CPU )); then
-    S_ADVICE+=("warn|CPU sibuk ${S_CPU_PCT}% — ${S_TOP_CPU_APP:-?} memakai ${S_TOP_CPU_PCT}%.")
+    S_ADVICE+=("warn|CPU busy at ${S_CPU_PCT}% — ${S_TOP_CPU_APP:-?} is using ${S_TOP_CPU_PCT}%.")
   fi
   if (( S_MEM_PCT >= FISIO_WARN_MEM )); then
-    S_ADVICE+=("warn|RAM ${S_MEM_PCT}% terpakai — ${top_name} memakai $(fisio::human_bytes "$top_mem"). Tutup yang tidak dipakai.")
+    S_ADVICE+=("warn|RAM ${S_MEM_PCT}% used — ${top_name} is using $(fisio::human_bytes "$top_mem"). Close what you don't need.")
   fi
   if (( S_SWAP_TOTAL > 0 && S_SWAP_PCT >= FISIO_WARN_SWAP )); then
-    S_ADVICE+=("warn|Swap ${S_SWAP_PCT}% terpakai — sistem mulai kekurangan RAM.")
+    S_ADVICE+=("warn|Swap ${S_SWAP_PCT}% used — the system is running low on RAM.")
   fi
   for d in "${S_DISKS[@]}"; do
     IFS=$'\t' read -r mnt _ _ pct <<<"$d"
     if (( pct >= FISIO_WARN_DISK )); then
-      S_ADVICE+=("warn|Disk ${mnt} ${pct}% penuh — jalankan 'fisio bersih' untuk mengosongkan ruang.")
+      S_ADVICE+=("warn|Disk ${mnt} is ${pct}% full — run 'fisio clean' to free up space.")
     fi
   done
   if [[ -n "$S_TEMP" ]] && (( S_TEMP >= FISIO_WARN_TEMP )); then
-    S_ADVICE+=("warn|Suhu CPU ${S_TEMP}°C — periksa kipas dan ventilasi.")
+    S_ADVICE+=("warn|CPU temperature ${S_TEMP}°C — check the fan and airflow.")
   fi
-  if [[ -n "$S_BAT_PCT" && "$S_BAT_STATUS" == "memakai baterai" ]] && (( S_BAT_PCT <= FISIO_WARN_BATTERY )); then
-    S_ADVICE+=("warn|Baterai tinggal ${S_BAT_PCT}% — colokkan charger.")
+  if [[ -n "$S_BAT_PCT" && "$S_BAT_STATUS" == "on battery" ]] && (( S_BAT_PCT <= FISIO_WARN_BATTERY )); then
+    S_ADVICE+=("warn|Battery at ${S_BAT_PCT}% — plug in the charger.")
   fi
   if [[ -z "$S_OOM_GUARD" ]]; then
-    S_ADVICE+=("info|Belum ada pelindung OOM. Pasang 'earlyoom' agar sistem tidak membeku saat RAM habis.")
+    S_ADVICE+=("info|No OOM guard running. Install 'earlyoom' so the system doesn't freeze when RAM runs out.")
   fi
   if (( S_SWAP_TOTAL == 0 )); then
-    S_ADVICE+=("info|Tidak ada swap. Pertimbangkan zram (swap terkompresi di RAM).")
+    S_ADVICE+=("info|No swap. Consider zram (compressed swap in RAM).")
   fi
 }
 
 # ---------------------------------------------------------------------------
-# Tampilan
+# Rendering
 # ---------------------------------------------------------------------------
 
-fisio::cek::_row() {
-  # label persen warna detail
+fisio::check::_row() {
+  # label percent color detail
   local label=$1 pct=$2 color=$3 detail=$4 pctstr=${5:-"$2%"}
   printf '  %s%-9s%s %s %s%5s%s   %s%s%s\n' \
     "$C_BOLD" "$label" "$C_RESET" "$(fisio::ui::bar "$pct" 24 "$color")" \
     "$color$C_BOLD" "$pctstr" "$C_RESET" "$C_GRAY" "$detail" "$C_RESET"
 }
 
-fisio::cek::render() {
+fisio::check::render() {
   local c detail
-  fisio::ui::header "cek" "$S_HOST" "$S_KERNEL" "aktif $(fisio::duration "$S_UPTIME")"
+  fisio::ui::header "check" "$S_HOST" "$S_KERNEL" "up $(fisio::duration "$S_UPTIME")"
 
   c=$(fisio::level_color "$S_CPU_PCT" 60 "$FISIO_WARN_CPU")
-  detail="${S_CPU_CORES} inti"
-  (( S_CPU_THREADS != S_CPU_CORES )) && detail+="/${S_CPU_THREADS} utas"
+  detail="${S_CPU_CORES} cores"
+  (( S_CPU_THREADS != S_CPU_CORES )) && detail+="/${S_CPU_THREADS} threads"
   # "AMD Ryzen 7 5825U with Radeon Graphics" → "Ryzen 7 5825U"
   local model
   model=$(sed -E 's/\((R|TM)\)//g; s/ with .*//; s/ CPU.*//; s/ [0-9]+-Core Processor//; s/^(AMD|Intel) //' <<<"$S_CPU_MODEL")
-  fisio::cek::_row "CPU" "$S_CPU_PCT" "$c" "${model:+$model · }$detail · beban ${S_LOAD1} ${S_LOAD5} ${S_LOAD15}"
+  fisio::check::_row "CPU" "$S_CPU_PCT" "$c" "${model:+$model · }$detail · load ${S_LOAD1} ${S_LOAD5} ${S_LOAD15}"
 
   c=$(fisio::level_color "$S_MEM_PCT" 70 "$FISIO_WARN_MEM")
-  fisio::cek::_row "RAM" "$S_MEM_PCT" "$c" \
+  fisio::check::_row "RAM" "$S_MEM_PCT" "$c" \
     "$(fisio::human_bytes "$S_MEM_USED") / $(fisio::human_bytes "$S_MEM_TOTAL")"
 
   if (( S_SWAP_TOTAL > 0 )); then
     c=$(fisio::level_color "$S_SWAP_PCT" 40 "$FISIO_WARN_SWAP")
     detail="$(fisio::human_bytes "$S_SWAP_USED") / $(fisio::human_bytes "$S_SWAP_TOTAL")"
-    [[ -n "$S_ZRAM_RATIO" ]] && detail+=" · zram ${S_ZRAM_RATIO}× kompresi"
-    fisio::cek::_row "Swap" "$S_SWAP_PCT" "$c" "$detail"
+    [[ -n "$S_ZRAM_RATIO" ]] && detail+=" · zram ${S_ZRAM_RATIO}× compression"
+    fisio::check::_row "Swap" "$S_SWAP_PCT" "$c" "$detail"
   fi
 
   if [[ -n "$S_TEMP" ]]; then
     c=$(fisio::level_color "$S_TEMP" 65 "$FISIO_WARN_TEMP")
-    fisio::cek::_row "Suhu" "$S_TEMP" "$c" "CPU" "${S_TEMP}°C"
+    fisio::check::_row "Temp" "$S_TEMP" "$c" "CPU" "${S_TEMP}°C"
   fi
 
   if [[ -n "$S_BAT_PCT" ]]; then
     local inv=$((100 - S_BAT_PCT))
     c=$(fisio::level_color "$inv" 70 $((100 - FISIO_WARN_BATTERY)))
-    fisio::cek::_row "Baterai" "$S_BAT_PCT" "$c" "$S_BAT_STATUS"
+    fisio::check::_row "Battery" "$S_BAT_PCT" "$c" "$S_BAT_STATUS"
   fi
 
   if (( ${#S_DISKS[@]} > 0 )); then
-    fisio::ui::section "PENYIMPANAN"
+    fisio::ui::section "STORAGE"
     local d mnt used total pct label
     for d in "${S_DISKS[@]}"; do
       IFS=$'\t' read -r mnt used total pct <<<"$d"
@@ -326,14 +326,14 @@ fisio::cek::render() {
       (( ${#label} > 9 )) && label=${mnt##*/}
       (( ${#label} > 9 )) && label="${label:0:8}…"
       c=$(fisio::level_color "$pct" 75 "$FISIO_WARN_DISK")
-      fisio::cek::_row "$label" "$pct" "$c" \
+      fisio::check::_row "$label" "$pct" "$c" \
         "$(fisio::human_bytes "$used") / $(fisio::human_bytes "$total")"
     done
   fi
 
   if (( ${#S_APPS[@]} > 0 )); then
-    fisio::ui::section "APLIKASI TERBERAT"
-    printf '  %s%-3s %-22s %10s %8s %8s%s\n' "$C_GRAY" "#" "Aplikasi" "Memori" "CPU" "Proses" "$C_RESET"
+    fisio::ui::section "TOP APPS"
+    printf '  %s%-3s %-22s %10s %8s %8s%s\n' "$C_GRAY" "#" "App" "Memory" "CPU" "Procs" "$C_RESET"
     local i=1 a name mem cpu cnt mc
     for a in "${S_APPS[@]}"; do
       IFS=$'\t' read -r name mem cpu cnt <<<"$a"
@@ -346,9 +346,9 @@ fisio::cek::render() {
     done
   fi
 
-  fisio::ui::section "SARAN"
+  fisio::ui::section "ADVICE"
   if (( ${#S_ADVICE[@]} == 0 )); then
-    printf '  %s✔%s Semua sehat. Sistem dalam kondisi prima.\n' "$C_GREEN" "$C_RESET"
+    printf '  %s✔%s All good. Your system is in great shape.\n' "$C_GREEN" "$C_RESET"
   else
     local a lvl msg
     for a in "${S_ADVICE[@]}"; do
@@ -361,12 +361,12 @@ fisio::cek::render() {
     done
   fi
   if [[ -n "$S_OOM_GUARD" ]]; then
-    printf '  %s✔%s Pelindung OOM aktif: %s\n' "$C_GREEN" "$C_RESET" "$S_OOM_GUARD"
+    printf '  %s✔%s OOM guard active: %s\n' "$C_GREEN" "$C_RESET" "$S_OOM_GUARD"
   fi
   echo
 }
 
-fisio::cek::render_brief() {
+fisio::check::render_brief() {
   local out d mnt pct root_pct=""
   for d in "${S_DISKS[@]}"; do
     IFS=$'\t' read -r mnt _ _ pct <<<"$d"
@@ -380,62 +380,62 @@ fisio::cek::render_brief() {
   printf '%s\n' "$out"
 }
 
-fisio::cek::_json_str() {
+fisio::check::_json_str() {
   local s=$1
   s=${s//\\/\\\\} s=${s//\"/\\\"}
   printf '"%s"' "$s"
 }
 
-fisio::cek::render_json() {
+fisio::check::render_json() {
   local d mnt used total pct a name mem cpu cnt sep lvl msg
   printf '{\n'
-  printf '  "host": %s,\n' "$(fisio::cek::_json_str "$S_HOST")"
-  printf '  "kernel": %s,\n' "$(fisio::cek::_json_str "$S_KERNEL")"
+  printf '  "host": %s,\n' "$(fisio::check::_json_str "$S_HOST")"
+  printf '  "kernel": %s,\n' "$(fisio::check::_json_str "$S_KERNEL")"
   printf '  "uptime_seconds": %d,\n' "$S_UPTIME"
   printf '  "cpu": {"percent": %d, "cores": %d, "threads": %d, "model": %s, "load": [%s, %s, %s]},\n' \
-    "$S_CPU_PCT" "$S_CPU_CORES" "$S_CPU_THREADS" "$(fisio::cek::_json_str "$S_CPU_MODEL")" "$S_LOAD1" "$S_LOAD5" "$S_LOAD15"
+    "$S_CPU_PCT" "$S_CPU_CORES" "$S_CPU_THREADS" "$(fisio::check::_json_str "$S_CPU_MODEL")" "$S_LOAD1" "$S_LOAD5" "$S_LOAD15"
   printf '  "memory": {"total": %d, "used": %d, "percent": %d},\n' "$S_MEM_TOTAL" "$S_MEM_USED" "$S_MEM_PCT"
   printf '  "swap": {"total": %d, "used": %d, "percent": %d, "zram_ratio": %s},\n' \
     "$S_SWAP_TOTAL" "$S_SWAP_USED" "$S_SWAP_PCT" "${S_ZRAM_RATIO:-null}"
   printf '  "temperature_c": %s,\n' "${S_TEMP:-null}"
   if [[ -n "$S_BAT_PCT" ]]; then
-    printf '  "battery": {"percent": %d, "status": %s},\n' "$S_BAT_PCT" "$(fisio::cek::_json_str "$S_BAT_STATUS")"
+    printf '  "battery": {"percent": %d, "status": %s},\n' "$S_BAT_PCT" "$(fisio::check::_json_str "$S_BAT_STATUS")"
   else
     printf '  "battery": null,\n'
   fi
-  printf '  "oom_guard": %s,\n' "$( [[ -n "$S_OOM_GUARD" ]] && fisio::cek::_json_str "$S_OOM_GUARD" || echo null)"
+  printf '  "oom_guard": %s,\n' "$( [[ -n "$S_OOM_GUARD" ]] && fisio::check::_json_str "$S_OOM_GUARD" || echo null)"
   printf '  "disks": ['
   sep=""
   for d in "${S_DISKS[@]}"; do
     IFS=$'\t' read -r mnt used total pct <<<"$d"
-    printf '%s\n    {"mount": %s, "used": %d, "total": %d, "percent": %d}' "$sep" "$(fisio::cek::_json_str "$mnt")" "$used" "$total" "$pct"
+    printf '%s\n    {"mount": %s, "used": %d, "total": %d, "percent": %d}' "$sep" "$(fisio::check::_json_str "$mnt")" "$used" "$total" "$pct"
     sep=","
   done
   printf '\n  ],\n  "top_apps": ['
   sep=""
   for a in "${S_APPS[@]}"; do
     IFS=$'\t' read -r name mem cpu cnt <<<"$a"
-    printf '%s\n    {"name": %s, "memory": %d, "cpu_percent": %s, "processes": %d}' "$sep" "$(fisio::cek::_json_str "$name")" "$mem" "$cpu" "$cnt"
+    printf '%s\n    {"name": %s, "memory": %d, "cpu_percent": %s, "processes": %d}' "$sep" "$(fisio::check::_json_str "$name")" "$mem" "$cpu" "$cnt"
     sep=","
   done
   printf '\n  ],\n  "advice": ['
   sep=""
   for a in "${S_ADVICE[@]}"; do
     lvl=${a%%|*} msg=${a#*|}
-    printf '%s\n    {"level": %s, "message": %s}' "$sep" "$(fisio::cek::_json_str "$lvl")" "$(fisio::cek::_json_str "$msg")"
+    printf '%s\n    {"level": %s, "message": %s}' "$sep" "$(fisio::check::_json_str "$lvl")" "$(fisio::check::_json_str "$msg")"
     sep=","
   done
   printf '\n  ]\n}\n'
 }
 
 # ---------------------------------------------------------------------------
-# Proses
+# Processes
 # ---------------------------------------------------------------------------
 
-# fisio::cek::_procs [SARING] [PERSIS]
-# Keluaran: pid<TAB>pengguna<TAB>byte<TAB>cpu%<TAB>nama<TAB>perintah, memori terbesar dulu.
-# PERSIS=1: nama proses harus sama (dipakai untuk menghentikan, seperti pkill -x).
-fisio::cek::_procs() {
+# fisio::check::_procs [FILTER] [EXACT]
+# Output: pid<TAB>user<TAB>bytes<TAB>cpu%<TAB>name<TAB>command, largest memory first.
+# EXACT=1: process name must match exactly (used for killing, like pkill -x).
+fisio::check::_procs() {
   local filter=${1,,} exact=${2:-0}
   awk -v f="$filter" -v exact="$exact" '
     FNR == NR {
@@ -448,31 +448,31 @@ fisio::cek::_procs() {
       args = $0; sub(/^ *[0-9]+ +[^ ]+ +/, "", args)
       lc = tolower(comm[pid])
       if (f != "") {
-        if (exact) { if (lc != f && !(length(lc) == 15 && index(f, lc) == 1)) next }  # comm terpotong 15 huruf
+        if (exact) { if (lc != f && !(length(lc) == 15 && index(f, lc) == 1)) next }  # comm is truncated to 15 chars
         else if (index(lc, f) == 0 && index(tolower(args), f) == 0) next
       }
       printf "%s\t%s\t%d\t%s\t%s\t%s\n", pid, user, mem[pid], cpu[pid], comm[pid], args
-    }' <(fisio::cek::_sample "${FISIO_SAMPLE_INTERVAL:-0.5}") <(ps -eo pid=,user:32=,args= 2>/dev/null) |
+    }' <(fisio::check::_sample "${FISIO_SAMPLE_INTERVAL:-0.5}") <(ps -eo pid=,user:32=,args= 2>/dev/null) |
     sort -t$'\t' -k3,3nr
 }
 
-# fisio::cek::proses [SARING] [PERSIS]  — tabel proses, lalu tawarkan untuk menghentikan.
-fisio::cek::proses() {
+# fisio::check::processes [FILTER] [EXACT]  — process table, then offer to stop some.
+fisio::check::processes() {
   local filter=$1 exact=${2:-0} line pid user mem cpu cmd m maxc reply
   local -a rows=() pids=()
-  mapfile -t rows < <(fisio::cek::_procs "$filter" "$exact")
-  fisio::ui::header "cek" "${#rows[@]} proses${filter:+ · $filter}"
+  mapfile -t rows < <(fisio::check::_procs "$filter" "$exact")
+  fisio::ui::header "check" "${#rows[@]} processes${filter:+ · $filter}"
   if (( ${#rows[@]} == 0 )); then
-    fisio::ok "Tidak ada proses yang cocok."
+    fisio::ok "No matching processes."
     echo
     return 1
   fi
   maxc=$(( $(fisio::term_width) - 44 ))
-  printf '  %s%-8s %-10s %8s %6s  %s%s\n' "$C_GRAY" "PID" "Pengguna" "Memori" "CPU" "Perintah" "$C_RESET"
+  printf '  %s%-8s %-10s %8s %6s  %s%s\n' "$C_GRAY" "PID" "User" "Memory" "CPU" "Command" "$C_RESET"
   for line in "${rows[@]}"; do
     IFS=$'\t' read -r pid user mem cpu _ cmd <<<"$line"
     pids+=("$pid")
-    # Tanpa fork per baris: daftar penuh bisa ratusan proses.
+    # No fork per row: the full list can be hundreds of processes.
     if (( mem >= 1073741824 )); then printf -v m '%d.%d GB' $((mem >> 30)) $(( (mem % 1073741824) * 10 >> 30 ))
     elif (( mem >= 1048576 )); then printf -v m '%d MB' $((mem >> 20))
     else printf -v m '%d KB' $((mem >> 10)); fi
@@ -485,118 +485,118 @@ fisio::cek::proses() {
   done
   echo
   if ! fisio::is_tty || [[ "${FISIO_YES:-0}" == 1 ]]; then
-    fisio::hint "Hentikan: fisio cek --matikan <PID|NAMA>"
+    fisio::hint "Stop: fisio check --kill <PID|NAME>"
     echo
     return 0
   fi
-  printf '  %sPID yang mau dihentikan (pisahkan spasi), %ssemua%s%s, atau Enter untuk batal:%s ' \
+  printf '  %sPIDs to stop (space-separated), %sall%s%s, or Enter to cancel:%s ' \
     "$C_GRAY" "$C_RESET$C_BOLD" "$C_RESET" "$C_GRAY" "$C_RESET"
   read -r reply </dev/tty || return 0
   case "$reply" in
     "") return 0 ;;
-    semua | all) fisio::cek::matikan 0 "${pids[@]}" ;;
+    all) fisio::check::kill 0 "${pids[@]}" ;;
     *)
       local -a picked
       read -r -a picked <<<"$reply"
-      fisio::cek::matikan 0 "${picked[@]}" ;;
+      fisio::check::kill 0 "${picked[@]}" ;;
   esac
 }
 
-# fisio::cek::matikan <paksa 0|1> <PID|NAMA>...  — minta konfirmasi sekali, lalu hentikan.
-fisio::cek::matikan() {
+# fisio::check::kill <force 0|1> <PID|NAME>...  — confirm once, then stop.
+fisio::check::kill() {
   local force=$1 t pid n rc=0 names=""
   shift
   local -a targets=() pids=()
   for t in "$@"; do
     if [[ "$t" =~ ^[0-9]+$ ]]; then targets+=("$t"); continue; fi
-    mapfile -t pids < <(fisio::cek::_procs "$t" 1 | cut -f1)
-    (( ${#pids[@]} )) || fisio::warn "Tidak ada proses bernama '$t'."
+    mapfile -t pids < <(fisio::check::_procs "$t" 1 | cut -f1)
+    (( ${#pids[@]} )) || fisio::warn "No process named '$t'."
     targets+=("${pids[@]}")
   done
   pids=()
   for pid in "${targets[@]}"; do
-    if (( pid <= 1 || pid == $$ || pid == BASHPID )); then fisio::warn "PID $pid dilewati (dilindungi)."; continue; fi
-    [[ -d /proc/$pid ]] || { fisio::warn "PID $pid tidak ada."; continue; }
+    if (( pid <= 1 || pid == $$ || pid == BASHPID )); then fisio::warn "Skipped PID $pid (protected)."; continue; fi
+    [[ -d /proc/$pid ]] || { fisio::warn "PID $pid does not exist."; continue; }
     pids+=("$pid")
     n=$(cat "/proc/$pid/comm" 2>/dev/null)
     [[ " $names " == *" $n "* ]] || names+="${names:+ }$n"
   done
   (( ${#pids[@]} )) || return 1
-  fisio::confirm "Hentikan ${#pids[@]} proses (${names// /, })?" || { fisio::hint "Dibiarkan berjalan."; return 0; }
+  fisio::confirm "Stop ${#pids[@]} process(es) (${names// /, })?" || { fisio::hint "Left running."; return 0; }
   for pid in "${pids[@]}"; do
-    [[ -d /proc/$pid ]] || continue  # anak proses ikut berhenti bersama induknya
+    [[ -d /proc/$pid ]] || continue  # child processes may already have exited with their parent
     fisio::port::kill_pid "$pid" "$force" || rc=1
   done
   return "$rc"
 }
 
-# Setelah laporan di terminal: pilih aplikasi → semua prosesnya.
-fisio::cek::_tawar() {
+# After the terminal report: pick an app → all its processes.
+fisio::check::_offer() {
   local a name mem pick
-  local -a items=("Selesai"$'\t')
+  local -a items=("Done"$'\t')
   for a in "${S_APPS[@]}"; do
     IFS=$'\t' read -r name mem _ <<<"$a"
     items+=("$(printf '%-22s  %s' "$name" "$(fisio::human_bytes "$mem")")"$'\t'"$name")
   done
-  items+=("Semua proses"$'\t'"*")
-  pick=$(fisio::ui::choose "Lihat proses aplikasi?" -- "${items[@]}") || return 0
+  items+=("All processes"$'\t'"*")
+  pick=$(fisio::ui::choose "View app processes?" -- "${items[@]}") || return 0
   case "$pick" in
     "") ;;
-    "*") fisio::cek::proses "" ;;
-    *) fisio::cek::proses "$pick" 1 ;;
+    "*") fisio::check::processes "" ;;
+    *) fisio::check::processes "$pick" 1 ;;
   esac
   return 0
 }
 
 # ---------------------------------------------------------------------------
-# Titik masuk
+# Entry point
 # ---------------------------------------------------------------------------
 
-fisio::cmd::cek() {
+fisio::cmd::check() {
   local mode=normal interval=2 top=5 force=0
   local -a words=()
   while (( $# )); do
     case "$1" in
-      -w | --pantau | --watch)
+      -w | --watch)
         mode=watch
         if [[ "${2:-}" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then interval=$2; shift; fi ;;
-      -r | --ringkas | --brief) mode=brief ;;
+      -b | --brief) mode=brief ;;
       -j | --json) mode=json ;;
-      -n | --top) top=${2:?butuh angka}; shift ;;
-      -p | --proses | --processes) mode=proses ;;
-      -k | --matikan | --kill) mode=matikan ;;
-      -f | --paksa | --force) force=1 ;;
-      -h | --help) fisio::cek::help; return ;;
-      -*) fisio::die "Opsi tidak dikenal: $1 (lihat 'fisio cek --help')" ;;
+      -n | --top) top=${2:?needs a number}; shift ;;
+      -p | --processes) mode=processes ;;
+      -k | --kill) mode="kill" ;;
+      -f | --force) force=1 ;;
+      -h | --help) fisio::check::help; return ;;
+      -*) fisio::die "Unknown option: $1 (see 'fisio check --help')" ;;
       *) words+=("$1") ;;
     esac
     shift
   done
-  if (( ${#words[@]} )) && [[ "$mode" != proses && "$mode" != matikan ]]; then
-    fisio::die "Argumen tidak dikenal: ${words[0]} (lihat 'fisio cek --help')"
+  if (( ${#words[@]} )) && [[ "$mode" != processes && "$mode" != kill ]]; then
+    fisio::die "Unknown argument: ${words[0]} (see 'fisio check --help')"
   fi
 
   case "$mode" in
-    brief) FISIO_SAMPLE_INTERVAL=0.3 fisio::cek::collect "$top"; fisio::cek::render_brief ;;
-    json) fisio::cek::collect "$top"; fisio::cek::advice; fisio::cek::render_json ;;
+    brief) FISIO_SAMPLE_INTERVAL=0.3 fisio::check::collect "$top"; fisio::check::render_brief ;;
+    json) fisio::check::collect "$top"; fisio::check::advice; fisio::check::render_json ;;
     watch)
       trap 'printf "\e[?25h\n"; exit 0' INT TERM
       printf '\e[?25l'
       while :; do
-        fisio::cek::collect "$top"
-        fisio::cek::advice
+        fisio::check::collect "$top"
+        fisio::check::advice
         local frame
-        frame=$(fisio::cek::render)
-        printf '\e[H\e[2J%s\n  %sDiperbarui tiap %ss · Ctrl+C untuk keluar%s\n' \
+        frame=$(fisio::check::render)
+        printf '\e[H\e[2J%s\n  %sRefreshing every %ss · Ctrl+C to quit%s\n' \
           "$frame" "$C_GRAY" "$interval" "$C_RESET"
         sleep "$interval"
       done ;;
-    proses) fisio::cek::proses "${words[*]}" ;;
-    matikan)
-      (( ${#words[@]} )) || fisio::die "Sebutkan PID atau nama, mis: fisio cek --matikan brave"
-      fisio::cek::matikan "$force" "${words[@]}" ;;
+    processes) fisio::check::processes "${words[*]}" ;;
+    kill)
+      (( ${#words[@]} )) || fisio::die "Give a PID or name, e.g. fisio check --kill brave"
+      fisio::check::kill "$force" "${words[@]}" ;;
     *)
-      fisio::cek::collect "$top"; fisio::cek::advice; fisio::cek::render
-      if fisio::is_tty && [[ "${FISIO_YES:-0}" != 1 ]] && (( ${#S_APPS[@]} )); then fisio::cek::_tawar; fi ;;
+      fisio::check::collect "$top"; fisio::check::advice; fisio::check::render
+      if fisio::is_tty && [[ "${FISIO_YES:-0}" != 1 ]] && (( ${#S_APPS[@]} )); then fisio::check::_offer; fi ;;
   esac
 }

@@ -1,7 +1,7 @@
 # shellcheck shell=bash
-# fisio — komponen tampilan: judul, bar, tabel, pemilih.
+# fisio — UI components: headers, bars, tables, pickers.
 
-# Logo blok "FISIO" dengan garis denyut. Gradasi teal → hijau.
+# Block "FISIO" logo with a pulse line. Teal → green gradient.
 fisio::ui::logo() {
   local -a lines=(
     "  ▗▄▄▄▖▗▄▄▄▖ ▗▄▄▖▗▄▄▄▖ ▗▄▖ "
@@ -23,7 +23,7 @@ fisio::ui::logo() {
   done
 }
 
-# Baris judul perintah:  ◆ fisio cek · info · info
+# Command header line:  ◆ fisio check · info · info
 fisio::ui::header() {
   local title=$1; shift
   local meta="" m
@@ -32,7 +32,7 @@ fisio::ui::header() {
     "$C_TEAL" "$C_RESET" "$C_BOLD" "$C_RESET" "$C_TEAL$C_BOLD" "$title" "$C_RESET" "$meta"
 }
 
-# Judul bagian dengan garis tipis.
+# Section title with a thin rule.
 fisio::ui::section() {
   local title=$1 width rule
   width=$(fisio::term_width)
@@ -43,7 +43,7 @@ fisio::ui::section() {
   printf '\n  %s%s%s %s%s%s\n' "$C_BOLD$C_WHITE" "$title" "$C_RESET" "$C_GRAY$C_DIM" "$rule" "$C_RESET"
 }
 
-# fisio::ui::bar <persen> [lebar] [warna]
+# fisio::ui::bar <percent> [width] [color]
 fisio::ui::bar() {
   local pct=${1:-0} width=${2:-20} color=${3:-$C_TEAL}
   (( pct < 0 )) && pct=0
@@ -56,7 +56,7 @@ fisio::ui::bar() {
   printf '%s%s%s%s%s%s' "$color" "${a// /█}" "$C_RESET" "$C_GRAY$C_DIM" "${b// /░}" "$C_RESET"
 }
 
-# Cetak teks dengan padding kanan memperhitungkan kode ANSI.
+# Print text right-padded, accounting for ANSI codes.
 fisio::ui::pad() {
   local text=$1 width=$2 plain
   plain=$(printf '%s' "$text" | fisio::strip_ansi)
@@ -65,15 +65,15 @@ fisio::ui::pad() {
   printf '%s%*s' "$text" "$n" ''
 }
 
-# Badge kecil berwarna:  fisio::ui::badge teks warna
+# Small colored badge:  fisio::ui::badge text color
 fisio::ui::badge() {
   printf '%s%s%s' "$2" "$1" "$C_RESET"
 }
 
-# Pemilih interaktif. Item berupa "tampilan<TAB>nilai" (atau teks biasa).
-# Nilai pilihan dicetak ke stdout. Memakai fzf bila ada, jika tidak pemilih panah ↑/↓
-# (menu bernomor hanya untuk terminal tanpa dukungan kursor).
-# fisio::ui::choose "Judul" [--preview CMD] [--query Q] -- item...
+# Interactive picker. Items are "label<TAB>value" (or plain text).
+# The chosen value is printed to stdout. Uses fzf when available, else an ↑/↓ arrow picker
+# (numbered menu only for terminals without cursor support).
+# fisio::ui::choose "Title" [--preview CMD] [--query Q] -- item...
 fisio::ui::choose() {
   local title=$1; shift
   local preview="" query=""
@@ -112,7 +112,7 @@ fisio::ui::choose() {
       it=${items[$i]%%$'\t'*}
       printf '  %s%3d%s  %s\n' "$C_TEAL" "$((i + 1))" "$C_RESET" "$it"
     done
-    printf '\n  %sPilih nomor (Enter untuk batal):%s ' "$C_GRAY" "$C_RESET"
+    printf '\n  %sPick a number (Enter to cancel):%s ' "$C_GRAY" "$C_RESET"
   } >&2
   read -r reply </dev/tty || return 1
   [[ "$reply" =~ ^[0-9]+$ ]] || return 1
@@ -121,9 +121,9 @@ fisio::ui::choose() {
   printf '%s\n' "${it#*$'\t'}"
 }
 
-# Pemilih panah: ↑/↓ atau j/k memindah, Enter memilih, Esc/q batal.
-# Berjalan di subshell agar trap pemulih kursor tidak bocor ke pemanggil.
-# FISIO_TTY: sumber tombol (bawaan /dev/tty; test memakai file berisi tombol).
+# Arrow picker: ↑/↓ or j/k move, Enter selects, Esc/q cancels.
+# Runs in a subshell so the cursor-restoring trap doesn't leak to the caller.
+# FISIO_TTY: key source (default /dev/tty; tests use a file of keystrokes).
 fisio::ui::_arrow_choose() (
   local title=$1; shift
   local -a items=("$@")
@@ -132,7 +132,7 @@ fisio::ui::_arrow_choose() (
   (( rows > 15 )) && rows=15
   (( rows > n )) && rows=$n
   (( rows < 1 )) && rows=1
-  # Sembunyikan kursor & matikan pembungkusan baris (baris panjang dipotong, bukan turun).
+  # Hide cursor & disable line wrap (long lines get cut, not wrapped).
   trap 'printf "\e[?25h\e[?7h" >&2' EXIT
   trap 'exit 130' INT
   exec 3<"$tty" || exit 1
@@ -148,13 +148,13 @@ fisio::ui::_arrow_choose() (
     done
     local pos=""
     (( n > rows )) && pos=" · $((sel + 1))/$n"
-    printf '\e[2K\n\e[2K  %s↑↓ pilih · Enter buka · Esc batal%s%s\n' "$C_GRAY" "$pos" "$C_RESET" >&2
+    printf '\e[2K\n\e[2K  %s↑↓ move · Enter open · Esc cancel%s%s\n' "$C_GRAY" "$pos" "$C_RESET" >&2
   }
-  # Ringkas jadi satu baris "Judul › pilihan" setelah selesai.
+  # Collapse to a single "Title › choice" line when done.
   _done() {
     printf '\e[%dA\r\e[J  %s%s%s' $((rows + 4)) "$C_BOLD" "$title" "$C_RESET" >&2
     local label=${1:-}
-    label=${label#"${label%%[! ]*}"} label=${label%%  *}  # kolom pertama saja
+    label=${label#"${label%%[! ]*}"} label=${label%%  *}  # first column only
     [[ -n "$label" ]] && printf '  %s›%s %s%s' "$C_TEAL" "$C_RESET" "$label" "$C_RESET" >&2
     printf '\n' >&2
   }
@@ -168,7 +168,7 @@ fisio::ui::_arrow_choose() (
         case "$rest" in
           '[A' | OA) key=k ;;
           '[B' | OB) key=j ;;
-          *) _done; exit 1 ;;  # Esc saja
+          *) _done; exit 1 ;;  # bare Esc
         esac ;;
       "") it=${items[sel]}; _done "${it%%$'\t'*}"; printf '%s\n' "${it#*$'\t'}"; exit 0 ;;
       q | Q) _done; exit 1 ;;
@@ -182,7 +182,7 @@ fisio::ui::_arrow_choose() (
   done
 )
 
-# Spinner sederhana untuk proses panjang:  fisio::ui::spin "pesan" perintah...
+# Simple spinner for long tasks:  fisio::ui::spin "message" command...
 fisio::ui::spin() {
   local msg=$1; shift
   if ! fisio::use_color || [[ ! -t 2 ]]; then "$@"; return; fi

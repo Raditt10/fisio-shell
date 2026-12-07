@@ -36,11 +36,12 @@ fisio/
 │   ├── config.sh             # nilai bawaan & pemuatan konfigurasi
 │   └── commands/
 │       ├── _main.sh          # dispatcher, menu, doctor, config, init
-│       ├── cek.sh
-│       ├── bersih.sh
+│       ├── check.sh
+│       ├── clean.sh
 │       ├── port.sh
-│       ├── proyek.sh
-│       └── rapikan.sh
+│       ├── project.sh
+│       ├── tidy.sh
+│       └── install.sh
 ├── completions/              # pelengkapan bash & zsh
 ├── docs/                     # dokumentasi, man page, logo & pratinjau
 ├── scripts/                  # pembuat gambar pratinjau
