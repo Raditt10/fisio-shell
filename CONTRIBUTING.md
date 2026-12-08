@@ -1,6 +1,6 @@
 # Berkontribusi ke fisio
 
-Terima kasih sudah mau membantu! 🎉
+Terima kasih sudah mau membantu! 
 
 ## Persiapan
 
