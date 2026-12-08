@@ -4,6 +4,8 @@
 #   Monitor health, clean junk, manage ports, jump to projects,
 #   and tidy your Downloads folder — all from one command.
 #
+#   Copyright 2026 Raditt10 — Apache-2.0 (see LICENSE and NOTICE)
+#
 #   https://github.com/Raditt10/fisio
 #
 set -o pipefail

@@ -5,6 +5,7 @@
 <p>
   <a href="https://github.com/Raditt10/fisio/actions/workflows/ci.yml"><img src="https://github.com/Raditt10/fisio/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/versi-1.1.0-2dd4bf.svg" alt="Versi 1.1.0">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/lisensi-Apache--2.0-2dd4bf.svg" alt="Lisensi Apache-2.0"></a>
   <img src="https://img.shields.io/badge/bash-%E2%89%A5%204.0-4ade80.svg" alt="Bash 4+">
   <img src="https://img.shields.io/badge/platform-Linux-0f172a.svg" alt="Linux">
   <img src="https://img.shields.io/badge/dependensi-nol-2dd4bf.svg" alt="Tanpa dependensi">
@@ -278,6 +279,12 @@ Kontribusi sangat diterima! Baca [CONTRIBUTING.md](CONTRIBUTING.md), lalu:
 make check     # shellcheck + test suite
 make preview   # buat ulang gambar dokumentasi
 ```
+
+## Lisensi
+
+© 2026 [Raditt10](https://github.com/Raditt10). Dirilis di bawah [Apache License 2.0](LICENSE).
+
+Kamu boleh memakai, mengubah, dan membagikan fisio, **asalkan** tetap menyertakan file [LICENSE](LICENSE) dan [NOTICE](NOTICE), mencantumkan Raditt10 sebagai pembuat asli, dan menandai file yang kamu ubah. Nama dan logo "fisio" tidak boleh dipakai seolah-olah proyek itu milikmu.
 
 <div align="center">
 <sub>Dibuat dengan banyak <code>bash</code> · fisio</sub>
