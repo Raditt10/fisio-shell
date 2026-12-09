@@ -248,12 +248,6 @@ Proses itu milik pengguna lain atau sistem (mis. `sshd`). Linux hanya mengizinka
 </details>
 
 <details>
-<summary><b>Apakah <code>fisio cek</code> atau <code>fisio sehat</code> masih bisa dipakai?</b></summary>
-
-Tidak. Perintah dan opsi kini berbahasa Inggris dan alias Indonesia lama sudah dihapus. Ganti `fisio cek`/`sehat` dengan `fisio check` (alias `health`) dan `--ringkas` dengan `--brief`, misalnya di konfigurasi status bar. Daftar lengkapnya ada di [CHANGELOG](CHANGELOG.md).
-</details>
-
-<details>
 <summary><b>Kenapa baterai tertulis "charger connected · full" padahal belum 100%?</b></summary>
 
 Banyak laptop berhenti mengisi saat baterai hampir penuh (atau mencapai batas pengisian) agar baterai lebih awet. Linux melaporkannya sebagai "Not charging". fisio memeriksa charger juga, jadi kamu tahu laptop sedang dicolok dan pengisian sengaja ditahan.
