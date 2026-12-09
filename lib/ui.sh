@@ -13,7 +13,7 @@ fisio::ui::logo() {
     "            "
     "     ╱╲     "
     "──╮ ╱  ╲ ╭──"
-    "  ╰╯    ╲╯  "
+    "  ╰╯     ╯  "
   )
   local -a grad=(43 43 79 78)
   local i c
